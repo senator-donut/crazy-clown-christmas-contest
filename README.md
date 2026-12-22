@@ -26,6 +26,7 @@ There are no logins, so anyone with the link can enter under any name.
 
 - Deadline: `config.js` and `apps-script/Code.gs`
 - Teams and point ranges: `games.js` and `apps-script/Code.gs`
+- Kickoff times (Eastern): `games.js`
 - Lines: `games.js` (shown for reference only, since picks are straight up)
 - Team colors: `games.js`
 - Tiebreaker game and over/under: `index.html`

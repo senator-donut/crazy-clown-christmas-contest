@@ -39,6 +39,11 @@ for (const team of site.window.POOL_TIERS.flatMap((t) => t.games.flatMap((g) => 
   assert.equal((site.window.TEAM_COLORS[team] || []).filter((c) => /^#[0-9A-F]{6}$/.test(c)).length, 2, `${team} needs two colors`);
 }
 
+// Every kickoff is a real time, and entries close at the first one.
+const kickoffs = site.window.POOL_TIERS.flatMap((t) => t.games.map((g) => g[4])).sort();
+kickoffs.forEach((k) => assert(!Number.isNaN(Date.parse(k)), `bad kickoff ${k}`));
+assert.equal(`${kickoffs[0]}:00-05:00`, site.window.POOL_CONFIG.deadline);
+
 const post = (x) => JSON.parse(gs.doPost({ postData: { contents: typeof x === "string" ? x : JSON.stringify(x) } }));
 const good = () => ({
   name: "Test Sr.", tiebreaker: 48,

@@ -1,27 +1,28 @@
-// Same order as the pool spreadsheet: [away, home, favorite, line].
+// Same order as the pool spreadsheet: [away, home, favorite, line, kickoff].
+// Kickoffs are Eastern time.
 // Keep the teams and tiers the same as in apps-script/Code.gs.
 window.POOL_TIERS = [
   { title: "Group 1: 10–16 points", min: 10, max: 16, games: [
-    ["Patriots", "Jets", "Jets", 1.5],
-    ["Titans", "Raiders", "Raiders", 2.5],
-    ["49ers", "Chiefs", "49ers", 3],
-    ["Bills", "Broncos", "Bills", 3],
-    ["Browns", "Ravens", "Ravens", 3],
-    ["Panthers", "Steelers", "Panthers", 3],
-    ["Buccaneers", "Falcons", "Buccaneers", 3],
+    ["Patriots", "Jets", "Jets", 1.5, "2026-12-27T13:00"],
+    ["Titans", "Raiders", "Raiders", 2.5, "2026-12-27T16:05"],
+    ["49ers", "Chiefs", "49ers", 3, "2026-12-27T16:25"],
+    ["Bills", "Broncos", "Bills", 3, "2026-12-25T16:30"],
+    ["Browns", "Ravens", "Ravens", 3, "2026-12-27T13:00"],
+    ["Panthers", "Steelers", "Panthers", 3, "2026-12-27T13:00"],
+    ["Buccaneers", "Falcons", "Buccaneers", 3, "2026-12-27T13:00"],
   ]},
   { title: "Group 2: 6–9 points", min: 6, max: 9, games: [
-    ["Packers", "Bears", "Bears", 3.5],
-    ["Chargers", "Dolphins", "Chargers", 4.5],
-    ["Rams", "Seahawks", "Seahawks", 3.5],
-    ["Jaguars", "Cowboys", "Jaguars", 3.5],
+    ["Packers", "Bears", "Bears", 3.5, "2026-12-25T13:00"],
+    ["Chargers", "Dolphins", "Chargers", 4.5, "2026-12-27T13:00"],
+    ["Rams", "Seahawks", "Seahawks", 3.5, "2026-12-25T20:15"],
+    ["Jaguars", "Cowboys", "Jaguars", 3.5, "2026-12-27T20:20"],
   ]},
   { title: "Group 3: 1–5 points", min: 1, max: 5, games: [
-    ["Commanders", "Vikings", "Vikings", 7],
-    ["Texans", "Eagles", "Texans", 7],
-    ["Cardinals", "Saints", "Saints", 6.5],
-    ["Bengals", "Colts", "Bengals", 7],
-    ["Giants", "Lions", "Lions", 6],
+    ["Commanders", "Vikings", "Vikings", 7, "2026-12-26T20:00"],
+    ["Texans", "Eagles", "Texans", 7, "2026-12-24T20:15"],
+    ["Cardinals", "Saints", "Saints", 6.5, "2026-12-27T13:00"],
+    ["Bengals", "Colts", "Bengals", 7, "2026-12-26T16:30"],
+    ["Giants", "Lions", "Lions", 6, "2026-12-28T20:15"],
   ]},
 ];
 

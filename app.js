@@ -3,7 +3,7 @@
   const $ = (id) => document.getElementById(id);
   const DRAFT = "cccc-2026-draft";
   const games = window.POOL_TIERS.flatMap((tier) =>
-    tier.games.map(([away, home, fav, line]) => ({ away, home, fav, line, tier })));
+    tier.games.map(([away, home, fav, line, kickoff]) => ({ away, home, fav, line, kickoff, tier })));
   const closesAt = new Date(deadline);
   const isClosed = () => Date.now() >= closesAt.getTime();
 
@@ -40,10 +40,16 @@
     }
   }
 
+  // Kickoffs are stored as Eastern clock times, so format them without any zone shift.
+  const kickoffText = (kickoff) => new Date(`${kickoff}:00Z`).toLocaleString("en-US", {
+    timeZone: "UTC", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
+  }) + " ET";
+
   function gameRow(i) {
     const g = games[i];
     const row = el("fieldset", { id: `game-${i}` },
-      el("legend", { className: "sr", textContent: `${g.away} at ${g.home}` }));
+      el("legend", { className: "sr", textContent: `${g.away} at ${g.home}` }),
+      el("p", { className: "when", textContent: kickoffText(g.kickoff) }));
     for (const team of [g.away, g.home]) {
       const input = el("input", { type: "radio", name: `game-${i}`, value: team });
       input.addEventListener("change", () => { state.picks[i].team = team; changed(); });
