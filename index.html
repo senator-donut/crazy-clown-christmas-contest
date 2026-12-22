@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Crazy Clown Christmas Contest 2026</title>
+<meta name="description" content="Send in your picks for the 2026 Crazy Clown Christmas Contest.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23d3122f'/><circle cx='11' cy='10' r='4' fill='%23fff' opacity='.7'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="tent" aria-hidden="true"></div>
+  <div class="wrap">
+    <h1>Crazy Clown Christmas Contest</h1>
+    <p id="deadline"></p>
+  </div>
+</header>
+
+<main class="wrap">
+  <p id="offline" class="notice" hidden>Online entry isn't connected yet. You can fill this out, then copy your picks and send them in.</p>
+  <p id="closed" class="notice" hidden>Entries are closed. The deadline has passed.</p>
+
+  <form id="form" novalidate>
+    <section class="how">
+      <h2>How to enter</h2>
+      <p>Pick a team in all 16 games, then give each game confidence points. Use every number from 1 to 16 once, putting your highest numbers on the picks you trust most. Each group of games has its own set of numbers.</p>
+    </section>
+
+    <div class="field">
+      <label for="name">Your name</label>
+      <input id="name" maxlength="40" autocomplete="name" aria-describedby="name-help">
+      <p id="name-help" class="help">Use the name you go by in the pool, with Jr. or Sr. if you share it.</p>
+    </div>
+
+    <div id="tiers"></div>
+
+    <section class="tier">
+      <h2>Tiebreaker</h2>
+      <div class="field">
+        <label for="tiebreaker">Total points scored, Giants at Lions</label>
+        <input id="tiebreaker" inputmode="numeric" maxlength="3" autocomplete="off" aria-describedby="tb-help">
+        <p id="tb-help" class="help">Both teams added together. The over/under is 49.5.</p>
+      </div>
+    </section>
+
+    <div id="error" class="error" role="alert" tabindex="-1" hidden></div>
+    <div class="bar">
+      <p id="progress"></p>
+      <button id="submit" type="submit">Submit entry</button>
+    </div>
+  </form>
+
+  <section id="done" hidden tabindex="-1">
+    <h2 id="done-title"></h2>
+    <p id="done-text"></p>
+    <pre id="receipt"></pre>
+    <div class="actions">
+      <button id="copy" type="button">Copy picks</button>
+      <button id="again" type="button" class="secondary">Change my picks</button>
+    </div>
+  </section>
+  <p id="live" class="sr" aria-live="polite"></p>
+</main>
+<script src="config.js"></script>
+<script src="games.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
