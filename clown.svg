@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 230">
+  <!-- hair -->
+  <g fill="#ff8f1c">
+    <circle cx="38" cy="112" r="24"/><circle cx="26" cy="138" r="22"/><circle cx="42" cy="158" r="20"/><circle cx="56" cy="132" r="22"/>
+    <circle cx="182" cy="112" r="24"/><circle cx="194" cy="138" r="22"/><circle cx="178" cy="158" r="20"/><circle cx="164" cy="132" r="22"/>
+  </g>
+  <!-- ruffled collar -->
+  <g stroke="#17231e" stroke-opacity=".12" stroke-width="1.5">
+    <g fill="#ffc72c"><circle cx="52" cy="216" r="19"/><circle cx="110" cy="224" r="21"/><circle cx="168" cy="216" r="19"/></g>
+    <g fill="#fff"><circle cx="81" cy="222" r="20"/><circle cx="139" cy="222" r="20"/></g>
+  </g>
+  <!-- face -->
+  <ellipse cx="110" cy="138" rx="64" ry="70" fill="#ffdcc2"/>
+  <circle cx="64" cy="157" r="12" fill="#ff9d9d" opacity=".75"/><circle cx="156" cy="157" r="12" fill="#ff9d9d" opacity=".75"/>
+  <!-- eyes -->
+  <g fill="#fff"><ellipse cx="84" cy="121" rx="19" ry="25"/><ellipse cx="136" cy="121" rx="19" ry="25"/></g>
+  <g fill="#2f86e0"><path d="M84 141l6 10-6 12-6-12z"/><path d="M136 141l6 10-6 12-6-12z"/></g>
+  <g fill="#17231e"><ellipse cx="87" cy="124" rx="8" ry="11"/><ellipse cx="133" cy="124" rx="8" ry="11"/></g>
+  <g fill="#fff"><circle cx="90" cy="119" r="3.2"/><circle cx="136" cy="119" r="3.2"/></g>
+  <!-- mouth -->
+  <path d="M62 163c10 6 86 6 96 0 4 26-18 45-48 45s-52-19-48-45z" fill="#fff"/>
+  <path d="M73 171c14 5 60 5 74 0-1 18-17 29-37 29s-36-11-37-29z" fill="#c4102b"/>
+  <path d="M79 174c15 4 47 4 62 0l-2 7c-14 4-44 4-58 0z" fill="#fff"/>
+  <path d="M92 194c6-8 30-8 36 0-10 5-26 5-36 0z" fill="#ff8c94"/>
+  <!-- nose -->
+  <circle cx="110" cy="148" r="16" fill="#e3142f"/><ellipse cx="104" cy="142" rx="5" ry="4" fill="#fff" opacity=".7"/>
+  <!-- Santa hat -->
+  <path d="M46 88C50 40 86 10 128 14c36 3 58 24 68 56-14-10-24-12-32-8 6 8 9 16 10 26z" fill="#d3122f"/>
+  <path d="M164 62c-8-10-20-17-34-20" fill="none" stroke="#9d0c20" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="198" cy="76" r="14" fill="#fff"/>
+  <rect x="36" y="78" width="148" height="25" rx="12.5" fill="#fff"/>
+</svg>

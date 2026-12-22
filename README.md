@@ -29,7 +29,8 @@ There are no logins, so anyone with the link can enter under any name.
 - Kickoff times (Eastern): `games.js`
 - Lines: `games.js` (shown for reference only, since picks are straight up)
 - Team colors: `games.js`
-- Tiebreaker game and over/under: `index.html`
+- Tiebreaker game and over/under: `index.html`, plus the Giants at Lions label in `app.js`
+- Clown: `clown.svg`. The link preview (`preview.png`) and phone icon (`icon.png`) are pictures of it.
 
 Browsers can hold on to old files for about 10 minutes. After changing a `.js` or `.css` file, raise every `?v=` number in `index.html` so visitors get the new version right away.
 
