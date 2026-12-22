@@ -35,6 +35,10 @@ assert.deepEqual(plain(vm.runInContext("TIERS", gs)),
   plain(site.window.POOL_TIERS.map((t) => ({ min: t.min, max: t.max, games: t.games.map((g) => g.slice(0, 2)) }))));
 assert.equal(vm.runInContext("DEADLINE", gs), site.window.POOL_CONFIG.deadline);
 
+for (const team of site.window.POOL_TIERS.flatMap((t) => t.games.flatMap((g) => g.slice(0, 2)))) {
+  assert.equal((site.window.TEAM_COLORS[team] || []).filter((c) => /^#[0-9A-F]{6}$/.test(c)).length, 2, `${team} needs two colors`);
+}
+
 const post = (x) => JSON.parse(gs.doPost({ postData: { contents: typeof x === "string" ? x : JSON.stringify(x) } }));
 const good = () => ({
   name: "Test Sr.", tiebreaker: 48,

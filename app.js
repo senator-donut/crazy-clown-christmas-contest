@@ -20,6 +20,15 @@
     return node;
   };
 
+  // Black or white text, whichever reads better on the color.
+  function textOn(hex) {
+    const [r, g, b] = [1, 3, 5].map((i) => {
+      const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? "#000" : "#fff";
+  }
+
   function build() {
     let i = 0;
     for (const tier of window.POOL_TIERS) {
@@ -39,7 +48,12 @@
       const input = el("input", { type: "radio", name: `game-${i}`, value: team });
       input.addEventListener("change", () => { state.picks[i].team = team; changed(); });
       const note = (team === g.home ? "Home" : "Away") + (team === g.fav ? `, −${g.line}` : `, +${g.line}`);
-      row.append(el("label", { className: "team" }, input, el("span", {}, team, el("small", { textContent: note }))));
+      const label = el("label", { className: "team" }, input, el("span", {}, team, el("small", { textContent: note })));
+      const [primary, secondary] = window.TEAM_COLORS[team];
+      label.style.setProperty("--team", primary);
+      label.style.setProperty("--trim", secondary);
+      label.style.setProperty("--on-team", textOn(primary));
+      row.append(label);
     }
     const select = el("select", { id: `points-${i}` });
     select.setAttribute("aria-label", `Confidence points for ${g.away} at ${g.home}`);
