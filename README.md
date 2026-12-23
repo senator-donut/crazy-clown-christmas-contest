@@ -31,13 +31,14 @@ There are no logins, so anyone with the link can enter under any name.
 - **Scores** come from ESPN's public scoreboard, which is free but unofficial. If it stops working, fill in the **Results** tab.
 - **Rules:** picks are straight up. A tied game scores nothing. Most points wins, and ties go to the closest Giants at Lions total, over or under. Equal guesses split. Only first place counts.
 - **Chances** play out every combination of unfinished games, weighing each game by its point spread.
-- **Practice:** add `?practice` to the address to see the page with made-up players.
+- **Practice:** add `?practice` to the address to see the page with made-up players. It also reports whether live scores are reaching your browser.
 
 ## Change the pool
 
 - Deadline: `config.js` and `apps-script/Code.gs`
 - Teams and point ranges: `games.js` and `apps-script/Code.gs`
 - Kickoff times (Eastern): `games.js`
+- Week used for live scores: `SCORES` in `standings.js`
 - Lines: `games.js` (shown for reference only, since picks are straight up)
 - Team colors: `games.js`
 - Tiebreaker game and over/under: `index.html`, plus the Giants at Lions label in `app.js`

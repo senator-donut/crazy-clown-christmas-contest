@@ -8,6 +8,8 @@
   const tiebreakGame = games.findIndex((g) => g.title === "Giants at Lions");
   const closesAt = new Date(deadline);
   const practice = new URLSearchParams(location.search).has("practice");
+  // Regular season (type 2), week 16 of 2026. The feed refuses date ranges.
+  const SCORES = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=2026&seasontype=2&week=16";
   const ME = "cccc-2026-me", CACHE = "cccc-2026-entries";
 
   const load = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
@@ -53,20 +55,22 @@
     return true;
   }
 
+  async function fetchScores() {
+    const { events } = await (await fetch(SCORES)).json();
+    const next = games.map(() => null);
+    for (const event of events) {
+      const game = event.competitions[0], sides = ["away", "home"].map((s) => game.competitors.find((c) => c.homeAway === s));
+      const i = games.findIndex((g) => sides.every((s, k) => s.team.name === g.teams[k]));
+      if (i < 0) continue;
+      const { state, completed, shortDetail } = (game.status || event.status).type;
+      next[i] = { state: completed ? "post" : state === "in" ? "in" : "pre", score: sides.map((s) => Number(s.score) || 0), detail: shortDetail };
+    }
+    return next;
+  }
+
   async function loadScores() {
-    const days = games.map((g) => g.kickoff.slice(0, 10).replace(/-/g, "")).sort();
-    const url = `https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=${days[0]}-${days[days.length - 1]}`;
     try {
-      const { events } = await (await fetch(url)).json();
-      const next = games.map(() => null);
-      for (const event of events) {
-        const game = event.competitions[0], sides = ["away", "home"].map((s) => game.competitors.find((c) => c.homeAway === s));
-        const i = games.findIndex((g) => sides.every((s, k) => s.team.name === g.teams[k]));
-        if (i < 0) continue;
-        const { state, completed, shortDetail } = (game.status || event.status).type;
-        next[i] = { state: completed ? "post" : state === "in" ? "in" : "pre", score: sides.map((s) => Number(s.score) || 0), detail: shortDetail };
-      }
-      live = next;
+      live = await fetchScores();
       scoresFailed = false;
       scoresAt = new Date();
     } catch {
@@ -343,6 +347,10 @@
     $("practice").hidden = false;
     if (!entries.some((e) => nameKey(e.name) === me)) me = "";
     apply();
+    // Lets whoever runs the pool confirm, on a real phone, that the score feed is reachable.
+    fetchScores().then((found) => found.filter(Boolean).length, () => 0).then((n) => {
+      $("feed-check").textContent = n === games.length ? "Live scores check: working." : n ? `Live scores check: only ${n} of ${games.length} games found.` : "Live scores check: not loading.";
+    });
   }
 
   // ---- Start

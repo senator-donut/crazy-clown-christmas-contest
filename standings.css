@@ -11,6 +11,7 @@ select { font: inherit; font-weight: 650; color: inherit; background: #fff; bord
 #me { width: 100%; max-width: 380px; }
 #practice label { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-weight: 650; }
 #practice select { min-width: 0; }
+#feed-check { margin-top: 8px; font-size: .94rem; }
 .actions a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border: 2px solid var(--red); border-radius: 8px; background: var(--red); color: #fff; font-weight: 700; text-decoration: none; }
 .actions a.secondary { background: transparent; color: var(--green); border-color: var(--green); }
 
