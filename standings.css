@@ -1,0 +1,87 @@
+/* Standings page only. Shared styles are in style.css. */
+nav { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 22px; border: 2px solid var(--green); border-radius: 8px; overflow: hidden; }
+nav a { padding: 10px; text-align: center; font-weight: 700; color: var(--green); text-decoration: none; }
+nav a:hover { background: #dce9e2; }
+nav a[aria-current] { background: var(--green); color: #fff; }
+a:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); }
+nav a:focus-visible { outline-offset: -5px; box-shadow: none; }
+h2.gap { margin-top: 36px; }
+.lead { margin: 0 0 14px; color: var(--soft); }
+select { font: inherit; font-weight: 650; color: inherit; background: #fff; border: 2px solid #72837a; border-radius: 8px; height: 48px; padding: 0 10px; max-width: 100%; }
+#me { width: 100%; max-width: 380px; }
+#practice label { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-weight: 650; }
+#practice select { min-width: 0; }
+.actions a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border: 2px solid var(--red); border-radius: 8px; background: var(--red); color: #fff; font-weight: 700; text-decoration: none; }
+.actions a.secondary { background: transparent; color: var(--green); border-color: var(--green); }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th { padding: 0 6px 6px; text-align: right; font-size: .84rem; font-weight: 400; color: var(--soft); vertical-align: bottom; }
+td { padding: 0 6px; height: 48px; text-align: right; border-top: 1px solid var(--line); }
+th:first-child, td:first-child { width: 34px; text-align: left; padding-left: 8px; }
+th:nth-child(2), td:nth-child(2) { text-align: left; }
+td:first-child { color: var(--soft); }
+td.points { font-size: 1.15rem; font-weight: 800; }
+td.name { font-weight: 700; overflow-wrap: anywhere; line-height: 1.25; }
+td.name button { width: 100%; min-height: 46px; padding: 0; border: 0; background: none; color: inherit; text-align: left; overflow-wrap: anywhere; line-height: 1.25; }
+td.name button::after { content: "▾" / ""; margin-left: 6px; color: var(--soft); font-weight: 400; }
+td.name button[aria-expanded="true"]::after { content: "▴" / ""; }
+td.name button:hover { text-decoration: underline; text-underline-offset: 3px; }
+tr.me > td { background: #ffe9a8; }
+tr.out > td { color: var(--soft); }
+tr.out > td.name, tr.out > td.points { font-weight: 500; }
+tr.first > td:first-child { color: var(--ink); font-weight: 800; }
+.move { font-size: .84rem; font-weight: 700; white-space: nowrap; }
+.up { color: var(--green); } .down { color: var(--red); }
+tr.picks > td { height: auto; padding: 4px 0 18px; border: 0; text-align: left; }
+.picks ol { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-template: repeat(8, auto) / 1fr 1fr; gap: 5px 8px; }
+.picks li { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 0 10px 0 0; border-radius: 6px; overflow: hidden; background: #fff; font-weight: 650; line-height: 1.15; }
+.picks li b { align-self: stretch; flex: 0 0 36px; display: grid; place-items: center; background: #dfe8e3; }
+.picks li i { margin-left: auto; font-style: normal; }
+.picks li.won { background: var(--team); color: var(--on-team); }
+.picks li.won b { background: var(--gold); color: var(--ink); }
+.picks li.lost { background: transparent; color: var(--soft); font-weight: 400; box-shadow: inset 0 0 0 1px var(--line); }
+.picks li.lost span, .picks li.lost b { text-decoration: line-through; }
+.picks li.lost b { background: transparent; font-weight: 400; }
+.picks p { margin: 10px 0 0; font-weight: 400; }
+
+/* Winner */
+#winner { display: block; margin-bottom: 22px; padding: 20px 16px; border-radius: 12px; background: var(--gold); text-align: center; }
+#winner h2 { font-size: 1.8rem; color: var(--ink); overflow-wrap: anywhere; }
+#winner p { margin: 0; }
+
+/* Games list */
+#games { list-style: none; margin: 0; padding: 0; }
+#games li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+#games .line { display: contents; }
+#games .line span { font-weight: 500; }
+#games .line.won span { font-weight: 800; }
+#games .line.won span:first-child::after { content: " ✓" / ""; }
+#games .line span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+#games small { grid-column: 1 / -1; color: var(--soft); font-size: .88rem; }
+.live { color: var(--red); font-weight: 700; }
+
+/* What if */
+#answer { margin: 16px 0; padding: 16px; border-radius: 12px; background: var(--green); color: #fff; }
+#answer p { margin: 0; }
+#answer .big { font: 400 2.6rem/1.1 "Bowlby One", Impact, sans-serif; color: var(--gold); }
+#answer .big small { display: block; margin: 2px 0 6px; font: 700 1.05rem/1.4 system-ui, sans-serif; color: #fff; }
+#answer h3 { margin: 14px 0 6px; font-size: 1rem; }
+#answer ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+#answer li { padding: 5px 12px; border-radius: 6px; border: 1px solid rgb(255 255 255 / .55); background: var(--team); color: var(--on-team); font-weight: 700; }
+.side { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; min-height: 58px; padding: 6px 26px 6px 22px; background: linear-gradient(90deg, var(--team) 9px, var(--trim) 9px 14px, #fff 14px); border: 2px solid var(--line); color: var(--ink); text-align: left; line-height: 1.25; }
+.side:hover { background: linear-gradient(90deg, var(--team) 9px, var(--trim) 9px 14px, #fff 14px); border-color: var(--team); }
+.side small { font-weight: 400; font-size: .84rem; color: var(--soft); }
+.side[aria-pressed="true"] { background: linear-gradient(90deg, var(--team) 9px, var(--trim) 9px 14px, var(--team) 14px); border-color: var(--team); color: var(--on-team); }
+.side[aria-pressed="true"] small { color: inherit; }
+.side[aria-pressed="true"]::after { content: "✓" / ""; position: absolute; right: 9px; top: 7px; }
+#total { width: 110px; }
+#total-field { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+.bar .bar-row { padding-top: 12px; }
+#summary b { overflow-wrap: anywhere; }
+
+@media (max-width: 640px) {
+  th, td { padding-left: 4px; padding-right: 4px; }
+  .picks li { font-size: .92rem; gap: 8px; }
+  .picks li b { flex-basis: 32px; }
+}

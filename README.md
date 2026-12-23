@@ -18,9 +18,20 @@ If you edit the script later, use **Deploy > Manage deployments > Edit > New ver
 ## How entries are stored
 
 - **Entries** has one row per person, with columns in the same order as the original spreadsheet. A second entry under the same name replaces the first.
+- **Results** is for corrections. Winners normally come from live scores, but anything chosen or typed here is used instead.
 - **All submissions** keeps every version with its time, in case someone enters under the wrong name.
 
 There are no logins, so anyone with the link can enter under any name.
+
+## Standings
+
+`standings.html` shows points, everyone's picks, and a "What if?" page for trying out results.
+
+- **Picks stay hidden until the deadline.** Before then, the script answers standings requests with "still open" and nothing else. The check runs in Google's script, so changing a phone's clock doesn't get around it. After the deadline, names, picks and tiebreaker guesses are public to anyone with the link.
+- **Scores** come from ESPN's public scoreboard, which is free but unofficial. If it stops working, fill in the **Results** tab.
+- **Rules:** picks are straight up. A tied game scores nothing. Most points wins, and ties go to the closest Giants at Lions total, over or under. Equal guesses split. Only first place counts.
+- **Chances** play out every combination of unfinished games, weighing each game by its point spread.
+- **Practice:** add `?practice` to the address to see the page with made-up players.
 
 ## Change the pool
 
@@ -32,6 +43,6 @@ There are no logins, so anyone with the link can enter under any name.
 - Tiebreaker game and over/under: `index.html`, plus the Giants at Lions label in `app.js`
 - Clown: `clown.svg`. The link preview (`preview.png`) and phone icon (`icon.png`) are pictures of it.
 
-Browsers can hold on to old files for about 10 minutes. After changing a `.js` or `.css` file, raise every `?v=` number in `index.html` so visitors get the new version right away.
+Browsers can hold on to old files for about 10 minutes. After changing a `.js` or `.css` file, raise its `?v=` number in `index.html` and `standings.html` so visitors get the new version right away.
 
-Run `node test/test.js` to check that the site and script agree.
+Run `node test/test.js` to check that the site and script agree, and `node test/engine-test.js` to check the scoring.

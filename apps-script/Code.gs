@@ -11,6 +11,8 @@ const TIERS = [
 ];
 const GAMES = TIERS.flatMap((t) => t.games.map((teams) => ({ teams, min: t.min, max: t.max })));
 const HEADER = ["Name", ...GAMES.flatMap((g) => g.teams), "Points (136)", "Tiebreaker: Giants - Lions total", "Submitted"];
+const RESULTS = "Results";
+const TOTAL_ROW = "Giants at Lions total points";
 
 function doPost(e) {
   let entry;
@@ -57,6 +59,34 @@ function doPost(e) {
   }
 }
 
+// The standings page reads entries from here. Nothing is shared until entries close.
+function doGet() {
+  if (new Date() < new Date(DEADLINE)) return reply({ ok: true, open: true });
+  const book = SpreadsheetApp.getActiveSpreadsheet();
+  const read = (name) => (book.getSheetByName(name) ? book.getSheetByName(name).getDataRange().getValues() : [[]]);
+
+  const [header, ...rows] = read("Entries");
+  const entries = rows.filter((row) => String(row[0]).trim()).map((row) => ({
+    name: String(row[0]).trim(),
+    tiebreaker: row[header.indexOf(HEADER[HEADER.length - 2])],
+    picks: GAMES.map((g) => {
+      const points = g.teams.map((team) => Number(row[header.indexOf(team)]) || 0);
+      if (Boolean(points[0]) === Boolean(points[1])) return null; // blank, or both teams filled in
+      return points[0] ? { team: g.teams[0], points: points[0] } : { team: g.teams[1], points: points[1] };
+    }),
+  }));
+
+  // Anything typed in the Results tab overrides the live scores.
+  const typed = new Map(read(RESULTS).slice(1).map((row) => [String(row[0]), row[1]]));
+  const total = typed.get(TOTAL_ROW);
+  return reply({
+    ok: true,
+    entries,
+    winners: GAMES.map((g) => String(typed.get(g.teams.join(" at ")) || "").trim() || null),
+    total: typeof total === "number" ? total : null,
+  });
+}
+
 function validate(entry) {
   if (!entry || typeof entry.name !== "string") return "Enter your name.";
   // Must start with a letter, so a name can never be read as a formula.
@@ -100,8 +130,25 @@ function reply(data) {
   return ContentService.createTextOutput(JSON.stringify(data)).setMimeType(ContentService.MimeType.JSON);
 }
 
-// Run this once from the editor. It creates the tabs and asks for permission.
+// The Results tab is for corrections only. Winners are chosen from a dropdown.
+function resultsTab() {
+  const book = SpreadsheetApp.getActiveSpreadsheet();
+  if (book.getSheetByName(RESULTS)) return;
+  const sheet = book.insertSheet(RESULTS);
+  const rows = [["Game", "Winner (leave blank to use live scores)"], ...GAMES.map((g) => [g.teams.join(" at "), ""]), [TOTAL_ROW, ""]];
+  sheet.getRange(1, 1, rows.length, 2).setValues(rows);
+  GAMES.forEach((g, i) => {
+    const rule = SpreadsheetApp.newDataValidation().requireValueInList([...g.teams, "Tie"]).setAllowInvalid(false).build();
+    sheet.getRange(i + 2, 2, 1, 1).setDataValidation(rule);
+  });
+  sheet.setFrozenRows(1);
+  sheet.setColumnWidth(1, 220);
+  sheet.setColumnWidth(2, 280);
+}
+
+// Run this from the editor. It creates any missing tabs and asks for permission. Existing tabs are left alone.
 function setup() {
   tab("Entries");
   tab("All submissions");
+  resultsTab();
 }

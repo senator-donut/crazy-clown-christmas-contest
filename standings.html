@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Standings - Crazy Clown Christmas Contest 2026</title>
+<meta name="description" content="See who's winning and what it takes to catch them.">
+<meta name="theme-color" content="#0a5a3c">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Crazy Clown Christmas Contest standings">
+<meta property="og:description" content="See who's winning and what it takes to catch them.">
+<meta property="og:url" content="https://senator-donut.github.io/crazy-clown-christmas-contest/standings.html">
+<meta property="og:image" content="https://senator-donut.github.io/crazy-clown-christmas-contest/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="clown.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="standings.css?v=1">
+</head>
+<body>
+<header>
+  <div class="tent" aria-hidden="true"></div>
+  <div class="wrap head">
+    <div>
+      <h1>Crazy Clown Standings</h1>
+      <p id="status"></p>
+    </div>
+    <img src="clown.svg?v=5" alt="" width="220" height="230">
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="practice" class="notice" hidden>
+    <p><b>Practice data.</b> These players, picks and scores are made up.</p>
+    <label>Show <select id="stage"></select></label>
+  </div>
+  <p id="feed" class="notice" hidden></p>
+
+  <section id="wait" hidden>
+    <h2 id="wait-title"></h2>
+    <p id="wait-text"></p>
+    <div id="wait-links" class="actions"></div>
+  </section>
+
+  <div id="board" hidden>
+    <nav aria-label="Views">
+      <a href="#standings" id="tab-standings">Standings</a>
+      <a href="#whatif" id="tab-whatif">What if?</a>
+    </nav>
+
+    <section id="view-standings">
+      <div id="winner" hidden></div>
+      <table id="table"></table>
+      <p class="help">Tap a name to see their picks. "Best" is the most points they can still finish with. Chances use the point spreads, and games still being played count as not finished.</p>
+      <h2 class="gap">Games</h2>
+      <ul id="games"></ul>
+    </section>
+
+    <section id="view-whatif" hidden>
+      <p id="over" hidden>Every game is final, so there's nothing left to change.</p>
+      <div id="maker">
+        <div class="field">
+          <label for="me">Who are you rooting for?</label>
+          <select id="me"></select>
+        </div>
+        <div id="answer" aria-live="polite"></div>
+        <div class="actions">
+          <button id="path" type="button">Show a way to win</button>
+          <button id="random" type="button" class="secondary">Random results</button>
+        </div>
+        <h2 class="gap">Pick the winners</h2>
+        <p class="lead">Tap who you think will win. Leave a game blank to count both results.</p>
+        <div id="open-games"></div>
+        <div id="total-field" class="field">
+          <label for="total">Total points, Giants at Lions</label>
+          <input id="total" inputmode="numeric" maxlength="3" autocomplete="off" aria-describedby="total-help">
+          <p id="total-help" class="help">Only matters if there's a tie. The closest guess wins, over or under. Equal guesses split.</p>
+        </div>
+        <h2 class="gap">If this happens</h2>
+        <div id="tie" class="notice" hidden></div>
+        <table id="what-table"></table>
+        <div class="bar">
+          <div class="bar-row">
+            <p id="summary" role="status"></p>
+            <button id="clear" type="button" class="secondary">Clear</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="config.js?v=6"></script>
+<script src="games.js?v=6"></script>
+<script src="engine.js?v=1"></script>
+<script src="standings.js?v=1"></script>
+</body>
+</html>
