@@ -17,7 +17,8 @@ If you edit the script later, use **Deploy > Manage deployments > Edit > New ver
 
 ## How entries are stored
 
-- **Entries** has one row per person, with columns in the same order as the original spreadsheet. A second entry under the same name replaces the first.
+- **Entries** has one row per entry, with columns in the same order as the original spreadsheet. People can change their own picks from the browser they entered with, which updates their row.
+- **Repeated names are never overwritten.** If anyone else enters under a name that's already used, their entry gets its own row, highlighted and marked in the **Flag** column, and the script's owner gets an email. Only the first one counts in the standings until you rename or delete one. Capital letters, spaces and punctuation don't count as differences, so "Paul Jr" and "paul jr." are the same name.
 - **Results** is for corrections. Winners normally come from live scores, but anything chosen or typed here is used instead.
 - **All submissions** keeps every version with its time, in case someone enters under the wrong name.
 

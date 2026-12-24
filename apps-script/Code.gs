@@ -11,6 +11,7 @@ const TIERS = [
 ];
 const GAMES = TIERS.flatMap((t) => t.games.map((teams) => ({ teams, min: t.min, max: t.max })));
 const HEADER = ["Name", ...GAMES.flatMap((g) => g.teams), "Points (136)", "Tiebreaker: Giants - Lions total", "Submitted"];
+const FLAG = "Flag", ID = "Entry ID"; // extra columns on the Entries tab
 const RESULTS = "Results";
 const TOTAL_ROW = "Giants at Lions total points";
 
@@ -33,8 +34,8 @@ function doPost(e) {
     return reply({ ok: false, error: "The pool is busy. Wait a moment and submit again." });
   }
   try {
-    const name = entry.name.trim().replace(/\s+/g, " ");
-    const row = [name];
+    const typedName = entry.name.trim().replace(/\s+/g, " ");
+    const row = [typedName];
     let total = 0;
     GAMES.forEach((g, i) => {
       const pick = entry.picks[i];
@@ -43,19 +44,50 @@ function doPost(e) {
     });
     row.push(total, entry.tiebreaker, now);
 
-    // "All submissions" keeps every version; "Entries" has one row per person.
+    // "All submissions" keeps every version; "Entries" has one row per entry.
     const log = tab("All submissions");
     write(log, log.getLastRow() + 1, row);
 
+    // An entry is only ever replaced by the browser that sent it, which knows the entry's ID.
+    // Anyone else using the same name gets a row of their own, and it's flagged.
     const entries = tab("Entries");
-    const last = entries.getLastRow();
-    const names = last > 1 ? entries.getRange(2, 1, last - 1, 1).getValues() : [];
-    const at = names.findIndex((r) => key(r[0]) === key(name));
-    write(entries, at >= 0 ? at + 2 : last + 1, row);
+    const flagCol = column(entries, FLAG), idCol = column(entries, ID);
+    const rows = entries.getDataRange().getValues().slice(1);
+    const id = /^[\w-]{16,64}$/.test(entry.id) ? entry.id : "";
+    const at = id ? rows.findIndex((r) => r[idCol - 1] === id) : -1;
+    const taken = (name) => rows.some((r, i) => i !== at && key(r[0]) === key(name));
+
+    let flagged = at < 0 && taken(typedName);
+    if (at >= 0) {
+      const wasFlagged = Boolean(rows[at][flagCol - 1]);
+      // Keep the name in the sheet, in case it was corrected there, unless this fixes a flagged name.
+      if (!wasFlagged || taken(typedName)) row[0] = rows[at][0];
+      flagged = wasFlagged && taken(row[0]);
+    }
+    const line = at >= 0 ? at + 2 : entries.getLastRow() + 1;
+    write(entries, line, row);
+    entries.getRange(line, flagCol, 1, 1).setValues([[flagged ? "SAME NAME as another entry. Not counted until you rename or delete one." : ""]]);
+    entries.getRange(line, idCol, 1, 1).setValues([[id]]);
+    entries.getRange(line, 1, 1, row.length).setBackground(flagged ? "#ffe08a" : null);
     SpreadsheetApp.flush();
-    return reply({ ok: true, updated: at >= 0 });
+    if (flagged && at < 0) tellOwner(typedName, line);
+    return reply({ ok: true, updated: at >= 0, duplicate: flagged });
   } finally {
     lock.releaseLock();
+  }
+}
+
+// Emails whoever owns this script. A problem with email must never lose an entry.
+function tellOwner(name, line) {
+  try {
+    MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "Christmas contest: two entries named " + name,
+      "Someone entered as \"" + name + "\", but there was already an entry with that name.\n\n" +
+      "Nothing was overwritten. The new entry is in row " + line + " of the Entries tab, highlighted in yellow. It won't count in the standings until you sort it out:\n\n" +
+      "- Two different people: change one of the names in column A.\n" +
+      "- The same person: delete the row you don't want.\n\n" +
+      SpreadsheetApp.getActiveSpreadsheet().getUrl());
+  } catch (err) {
+    console.error("Could not send the email: " + err);
   }
 }
 
@@ -66,7 +98,10 @@ function doGet() {
   const read = (name) => (book.getSheetByName(name) ? book.getSheetByName(name).getDataRange().getValues() : [[]]);
 
   const [header, ...rows] = read("Entries");
-  const entries = rows.filter((row) => String(row[0]).trim()).map((row) => ({
+  const named = rows.filter((row) => String(row[0]).trim());
+  // If a name is still used twice, the first one counts and the others wait for a decision.
+  const isRepeat = (row, i) => named.findIndex((r) => key(r[0]) === key(row[0])) !== i;
+  const entries = named.filter((row, i) => !isRepeat(row, i)).map((row) => ({
     name: String(row[0]).trim(),
     tiebreaker: row[header.indexOf(HEADER[HEADER.length - 2])],
     picks: GAMES.map((g) => {
@@ -82,6 +117,7 @@ function doGet() {
   return reply({
     ok: true,
     entries,
+    waiting: named.filter(isRepeat).map((row) => String(row[0]).trim()),
     winners: GAMES.map((g) => String(typed.get(g.teams.join(" at ")) || "").trim() || null),
     total: typeof total === "number" ? total : null,
   });
@@ -110,6 +146,16 @@ function key(name) {
 
 function write(sheet, rowNumber, row) {
   sheet.getRange(rowNumber, 1, 1, row.length).setValues([row]);
+}
+
+// The number of the column with this heading, added after the last one if it isn't there yet.
+function column(sheet, heading) {
+  const last = sheet.getLastColumn();
+  const at = sheet.getRange(1, 1, 1, last).getValues()[0].indexOf(heading);
+  if (at >= 0) return at + 1;
+  if (sheet.getMaxColumns() === last) sheet.insertColumnsAfter(last, 1);
+  sheet.getRange(1, last + 1, 1, 1).setValues([[heading]]);
+  return last + 1;
 }
 
 function tab(name) {
@@ -148,7 +194,10 @@ function resultsTab() {
 
 // Run this from the editor. It creates any missing tabs and asks for permission. Existing tabs are left alone.
 function setup() {
-  tab("Entries");
+  const entries = tab("Entries");
+  column(entries, FLAG);
+  column(entries, ID);
   tab("All submissions");
   resultsTab();
+  console.log("Ready. Emails about repeated names will go to " + Session.getEffectiveUser().getEmail());
 }

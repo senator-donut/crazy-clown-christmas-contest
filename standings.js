@@ -19,6 +19,7 @@
   // ---- Data
   let entries = null; // [{ name, tiebreaker, picks }]
   let typed = { winners: games.map(() => null), total: null }; // corrections from the Results tab
+  let waiting = []; // names used twice, held back until someone sorts them out
   let live = games.map(() => null); // { state: "pre" | "in" | "post", score: [away, home], detail }
   let scoresAt = null, scoresFailed = false;
 
@@ -51,6 +52,7 @@
     if (out.open) return false;
     entries = out.entries.map((e) => ({ ...e, tiebreaker: typeof e.tiebreaker === "number" ? e.tiebreaker : null }));
     typed = { winners: out.winners, total: out.total };
+    waiting = out.waiting || [];
     store(CACHE, { entries, typed });
     return true;
   }
@@ -291,6 +293,8 @@
 
   function drawStatus(done) {
     $("status").textContent = `${done} of ${games.length} games final.${scoresAt && !practice ? ` Updated ${scoresAt.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}.` : ""}`;
+    $("waiting").hidden = !waiting.length;
+    $("waiting").textContent = `Not counted yet: a second entry named ${and([...new Set(waiting)])}. The pool organizer needs to check it.`;
     $("feed").hidden = !scoresFailed;
     $("feed").textContent = scoresAt ? "Live scores have stopped updating. We'll keep trying." : "Live scores aren't loading, so some finished games may be missing. We'll keep trying.";
   }

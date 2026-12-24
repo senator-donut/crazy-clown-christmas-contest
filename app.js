@@ -12,18 +12,23 @@
   const load = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
   const store = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage is off */ } };
   const isEntry = (e) => Boolean(e) && Array.isArray(e.picks) && e.picks.length === games.length;
-  const blank = () => ({ name: "", tiebreaker: "", picks: games.map(() => ({ team: "", points: 0 })) });
+  // A private ID proves an update comes from the browser that sent the entry, so nobody
+  // else who types the same name can replace it. sentAs is the name it was last sent under.
+  const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
+  const blank = () => ({ id: newId(), sentAs: "", name: "", tiebreaker: "", picks: games.map(() => ({ team: "", points: 0 })) });
 
   let state = load(DRAFT);
   if (!isEntry(state)) state = blank();
-  let sent = load(SENT); // { at, entry }
+  if (!state.id) state.id = newId();
+  let sent = load(SENT); // { at, entry, id, duplicate }
   if (!sent || !isEntry(sent.entry)) sent = null;
 
   const cleanName = (name) => name.trim().replace(/\s+/g, " ");
   const nameKey = (name) => name.toLowerCase().replace(/[^\p{L}\d]/gu, ""); // same rule as Code.gs
   const currentEntry = () => ({ name: cleanName(state.name), tiebreaker: Number(state.tiebreaker), picks: state.picks });
   const matchesSent = () => Boolean(sent) && state.tiebreaker.trim() !== "" && JSON.stringify(currentEntry()) === JSON.stringify(sent.entry);
-  const isUpdate = () => Boolean(sent) && nameKey(state.name) === nameKey(sent.entry.name);
+  // A flagged entry can be given a new name; any other new name makes a separate entry.
+  const isUpdate = () => Boolean(sent) && (nameKey(state.name) === nameKey(sent.entry.name) || Boolean(sent.duplicate && state.id === sent.id));
   const sentWhen = () => {
     const d = new Date(sent.at);
     return `${d.toLocaleDateString("en-US", { weekday: "long" })} at ${d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`;
@@ -227,6 +232,9 @@
     return ["Crazy Clown Christmas Contest 2026", entry.name, "", ...lines, "", `Tiebreaker: ${entry.tiebreaker}`].join("\n");
   }
 
+  const DUPLICATE = "Your picks are saved, but there was already an entry with this name, and it hasn't been changed. If that wasn't you, tap Change my picks, add a last initial to your name and send it again. If it was you, whoever runs the pool will check which one to use.";
+  const doneTitle = () => (sent.duplicate ? "Saved, but that name is taken" : `You're in, ${sent.entry.name}!`);
+
   let shown = null; // the entry on the confirmation card
   function showDone(entry, title, text) {
     shown = entry;
@@ -290,6 +298,9 @@
     if (attempted) return goTo(missing[0]);
 
     const entry = JSON.parse(JSON.stringify(currentEntry()));
+    if (state.sentAs && state.sentAs !== nameKey(entry.name) && !isUpdate()) state.id = newId();
+    state.sentAs = nameKey(entry.name);
+    store(DRAFT, state);
     if (!endpoint) {
       showDone(entry, "Your picks are ready", "They have not been submitted. Copy them and send them in.");
       return focusDone();
@@ -299,16 +310,16 @@
     button.textContent = "Sending…";
     try {
       // A plain-text body avoids a CORS preflight, which Apps Script can't answer.
-      const res = await fetch(endpoint, { method: "POST", body: JSON.stringify(entry) });
+      const res = await fetch(endpoint, { method: "POST", body: JSON.stringify({ ...entry, id: state.id }) });
       const out = await res.json();
       if (out.ok) {
-        sent = { at: Date.now(), entry };
+        sent = { at: Date.now(), entry, id: state.id, duplicate: Boolean(out.duplicate) };
         store(SENT, sent);
-        showDone(entry, `You're in, ${entry.name}!`, out.updated
+        showDone(entry, doneTitle(), sent.duplicate ? DUPLICATE : out.updated
           ? "Your new picks replaced your earlier entry. You can change them until entries close."
           : "Your entry is saved. You can change it until entries close.");
         focusDone();
-        confetti(entry.picks.flatMap((p) => window.TEAM_COLORS[p.team]));
+        if (!sent.duplicate) confetti(entry.picks.flatMap((p) => window.TEAM_COLORS[p.team]));
       } else {
         fail(out.error || "Your entry wasn't accepted. Check your picks and try again.");
       }
@@ -359,7 +370,7 @@
     $("name").focus();
   });
   $("undo").addEventListener("click", () => {
-    state = { ...JSON.parse(JSON.stringify(sent.entry)), tiebreaker: String(sent.entry.tiebreaker) };
+    state = { ...state, ...JSON.parse(JSON.stringify(sent.entry)), tiebreaker: String(sent.entry.tiebreaker) };
     attempted = false;
     fillFields();
     changed();
@@ -377,7 +388,7 @@
     timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).replace(/ (?=\d+:|[AP]M)/g, "\u00a0") + "\u00a0ET";
   $("offline").hidden = Boolean(endpoint);
   render();
-  if (matchesSent()) showDone(sent.entry, `You're in, ${sent.entry.name}!`, `Sent ${sentWhen()}. You can change it until entries close.`);
+  if (matchesSent()) showDone(sent.entry, doneTitle(), sent.duplicate ? DUPLICATE : `Sent ${sentWhen()}. You can change it until entries close.`);
   const timer = setInterval(tick, 15000);
   tick();
 })();
