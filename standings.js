@@ -19,13 +19,12 @@
   // ---- Data
   let entries = null; // [{ name, tiebreaker, picks }]
   let typed = { winners: games.map(() => null), total: null }; // corrections from the Results tab
-  let waiting = []; // names used twice, held back until someone sorts them out
   let live = games.map(() => null); // { state: "pre" | "in" | "post", score: [away, home], detail }
   let scoresAt = null, scoresFailed = false;
 
   // The player this phone follows: their choice here, or whoever entered from this phone.
   const sent = load("cccc-2026-sent");
-  let me = nameKey(load(ME) || (sent && sent.entry && sent.entry.name) || "");
+  let me = nameKey(load(ME) || (sent && (sent.savedAs || (sent.entry && sent.entry.name))) || "");
   const myIndex = () => entries.findIndex((e) => nameKey(e.name) === me);
 
   let picked = games.map(() => null), pickedTotal = null; // the scenario
@@ -52,7 +51,6 @@
     if (out.open) return false;
     entries = out.entries.map((e) => ({ ...e, tiebreaker: typeof e.tiebreaker === "number" ? e.tiebreaker : null }));
     typed = { winners: out.winners, total: out.total };
-    waiting = out.waiting || [];
     store(CACHE, { entries, typed });
     return true;
   }
@@ -293,8 +291,6 @@
 
   function drawStatus(done) {
     $("status").textContent = `${done} of ${games.length} games final.${scoresAt && !practice ? ` Updated ${scoresAt.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}.` : ""}`;
-    $("waiting").hidden = !waiting.length;
-    $("waiting").textContent = `Not counted yet: a second entry named ${and([...new Set(waiting)])}. The pool organizer needs to check it.`;
     $("feed").hidden = !scoresFailed;
     $("feed").textContent = scoresAt ? "Live scores have stopped updating. We'll keep trying." : "Live scores aren't loading, so some finished games may be missing. We'll keep trying.";
   }

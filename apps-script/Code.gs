@@ -11,7 +11,7 @@ const TIERS = [
 ];
 const GAMES = TIERS.flatMap((t) => t.games.map((teams) => ({ teams, min: t.min, max: t.max })));
 const HEADER = ["Name", ...GAMES.flatMap((g) => g.teams), "Points (136)", "Tiebreaker: Giants - Lions total", "Submitted"];
-const FLAG = "Flag", ID = "Entry ID"; // extra columns on the Entries tab
+const FLAG = "Flag"; // extra column on the Entries tab, filled in when a name was already used
 const RESULTS = "Results";
 const TOTAL_ROW = "Giants at Lions total points";
 
@@ -48,43 +48,42 @@ function doPost(e) {
     const log = tab("All submissions");
     write(log, log.getLastRow() + 1, row);
 
-    // An entry is only ever replaced by the browser that sent it, which knows the entry's ID.
-    // Anyone else using the same name gets a row of their own, and it's flagged.
+    // Nothing in "Entries" is ever overwritten. If a name is taken, the new entry becomes "Name 2", "Name 3" and so on.
     const entries = tab("Entries");
-    const flagCol = column(entries, FLAG), idCol = column(entries, ID);
+    const flagCol = column(entries, FLAG);
     const rows = entries.getDataRange().getValues().slice(1);
-    const id = /^[\w-]{16,64}$/.test(entry.id) ? entry.id : "";
-    const at = id ? rows.findIndex((r) => r[idCol - 1] === id) : -1;
-    const taken = (name) => rows.some((r, i) => i !== at && key(r[0]) === key(name));
+    const taken = (name) => rows.some((r) => key(r[0]) === key(name));
 
-    let flagged = at < 0 && taken(typedName);
-    if (at >= 0) {
-      const wasFlagged = Boolean(rows[at][flagCol - 1]);
-      // Keep the name in the sheet, in case it was corrected there, unless this fixes a flagged name.
-      if (!wasFlagged || taken(typedName)) row[0] = rows[at][0];
-      flagged = wasFlagged && taken(row[0]);
-    }
-    const line = at >= 0 ? at + 2 : entries.getLastRow() + 1;
+    // The very same picks sent again, usually after a dropped connection, are already saved.
+    const sameName = new RegExp("^" + key(typedName) + "\\d*$");
+    const already = rows.find((r) => sameName.test(key(r[0])) && row.slice(1, -1).every((cell, c) => String(r[c + 1]) === String(cell)));
+    if (already) return reply({ ok: true, name: String(already[0]) });
+
+    const repeat = taken(typedName);
+    for (let n = 2; taken(row[0]); n++) row[0] = typedName + " " + n;
+    const line = entries.getLastRow() + 1;
     write(entries, line, row);
-    entries.getRange(line, flagCol, 1, 1).setValues([[flagged ? "SAME NAME as another entry. Not counted until you rename or delete one." : ""]]);
-    entries.getRange(line, idCol, 1, 1).setValues([[id]]);
-    entries.getRange(line, 1, 1, row.length).setBackground(flagged ? "#ffe08a" : null);
+    if (repeat) {
+      entries.getRange(line, flagCol, 1, 1).setValues([["Entered as " + typedName + ", which was taken"]]);
+      entries.getRange(line, 1, 1, row.length).setBackground("#ffe08a");
+    }
     SpreadsheetApp.flush();
-    if (flagged && at < 0) tellOwner(typedName, line);
-    return reply({ ok: true, updated: at >= 0, duplicate: flagged });
+    if (repeat) tellOwner(typedName, row[0], line);
+    return reply({ ok: true, name: row[0] });
   } finally {
     lock.releaseLock();
   }
 }
 
 // Emails whoever owns this script. A problem with email must never lose an entry.
-function tellOwner(name, line) {
+function tellOwner(typedName, savedName, line) {
   try {
-    MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "Christmas contest: two entries named " + name,
-      "Someone entered as \"" + name + "\", but there was already an entry with that name.\n\n" +
-      "Nothing was overwritten. The new entry is in row " + line + " of the Entries tab, highlighted in yellow. It won't count in the standings until you sort it out:\n\n" +
-      "- Two different people: change one of the names in column A.\n" +
-      "- The same person: delete the row you don't want.\n\n" +
+    MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "Christmas contest: another entry named " + typedName,
+      "Someone entered as \"" + typedName + "\", but that name was already used. Nothing was overwritten. " +
+      "The new entry was saved as \"" + savedName + "\" in row " + line + " of the Entries tab, highlighted in yellow.\n\n" +
+      "Both entries count in the standings unless you delete one:\n\n" +
+      "- Same person changing their picks: delete the row they don't want.\n" +
+      "- Two different people: keep both. You can change the names in column A.\n\n" +
       SpreadsheetApp.getActiveSpreadsheet().getUrl());
   } catch (err) {
     console.error("Could not send the email: " + err);
@@ -98,10 +97,7 @@ function doGet() {
   const read = (name) => (book.getSheetByName(name) ? book.getSheetByName(name).getDataRange().getValues() : [[]]);
 
   const [header, ...rows] = read("Entries");
-  const named = rows.filter((row) => String(row[0]).trim());
-  // If a name is still used twice, the first one counts and the others wait for a decision.
-  const isRepeat = (row, i) => named.findIndex((r) => key(r[0]) === key(row[0])) !== i;
-  const entries = named.filter((row, i) => !isRepeat(row, i)).map((row) => ({
+  const entries = rows.filter((row) => String(row[0]).trim()).map((row) => ({
     name: String(row[0]).trim(),
     tiebreaker: row[header.indexOf(HEADER[HEADER.length - 2])],
     picks: GAMES.map((g) => {
@@ -117,7 +113,6 @@ function doGet() {
   return reply({
     ok: true,
     entries,
-    waiting: named.filter(isRepeat).map((row) => String(row[0]).trim()),
     winners: GAMES.map((g) => String(typed.get(g.teams.join(" at ")) || "").trim() || null),
     total: typeof total === "number" ? total : null,
   });
@@ -194,9 +189,7 @@ function resultsTab() {
 
 // Run this from the editor. It creates any missing tabs and asks for permission. Existing tabs are left alone.
 function setup() {
-  const entries = tab("Entries");
-  column(entries, FLAG);
-  column(entries, ID);
+  column(tab("Entries"), FLAG);
   tab("All submissions");
   resultsTab();
   console.log("Ready. Emails about repeated names will go to " + Session.getEffectiveUser().getEmail());
