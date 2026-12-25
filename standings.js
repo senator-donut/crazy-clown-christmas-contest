@@ -106,6 +106,13 @@
   const percent = (p) => (p < 0.01 ? "<1%" : p > 0.99 ? ">99%" : `${Math.round(p * 100)}%`);
   const chanceText = (a, e) => (a.wins[e] + a.maybe[e] === 0 ? "Out" : a.wins[e] === a.outcomes ? "100%" : percent(a.chance[e]));
 
+  // Each team's chance to win from the moneylines, as whole numbers that add up to 100, or null without a line.
+  function winOdds(g) {
+    if (!g.odds) return null;
+    const home = Math.round(Engine.homeChance(g) * 100);
+    return [100 - home, home];
+  }
+
   // ---- Standings tables
   // Places go by points. Once everything is settled, the tiebreaker decides first place.
   function places(a, total) {
@@ -179,12 +186,17 @@
         drawGames(results);
         $("games").querySelector(`[data-game="${i}"]`).focus();
       });
+      const odds = winOdds(g), label = started ? "Pinnacle before the game" : "Pinnacle win chance";
       const outcome = (team) => (results[i] === null ? "" : results[i] === team ? "won" : "lost");
       return el("li", {}, el("div", { className: "game" }, el("small", { className: "when" }, status),
         ...sides.map(({ team }, k) => {
           const name = el("span", { textContent: team }), score = started ? [el("b", { textContent: now.score[k] })] : [];
           return el("div", { className: `side-name ${outcome(team)}` }, ...(k ? [...score, name] : [name, ...score]));
         }),
+        ...(odds ? [
+          el("p", { className: "sr-only", textContent: `${label}: ${g.teams.map((t, k) => `${t} ${odds[k]}%`).join(", ")}` }),
+          el("p", { className: "odds", attrs: { "aria-hidden": "true" } }, el("b", { textContent: `${odds[0]}%` }), el("span", { textContent: label }), el("b", { textContent: `${odds[1]}%` })),
+        ] : []),
         // Bar lengths are people. The words under it say the same thing, with the points.
         el("div", { className: "meter", attrs: { "aria-hidden": "true" } }, ...sides.filter((s) => s.people.length).map((s) => {
           const part = paint(el("span", { className: outcome(s.team) }), s.team);
@@ -227,14 +239,15 @@
 
     // Unfinished games
     $("open-games").replaceChildren(...byKickoff.filter((i) => left.includes(i)).map((i) => {
-      const g = games[i], state = live[i], pick = mine < 0 ? null : entries[mine].picks[i];
+      const g = games[i], odds = winOdds(g), state = live[i], pick = mine < 0 ? null : entries[mine].picks[i];
       const playing = state && state.state === "in";
       return el("fieldset", {}, el("legend", { className: "sr-only", textContent: g.title }),
         el("p", { className: "when" }, playing
           ? el("span", { className: "live", textContent: `${state.detail || "Live"}: ${g.teams[0]} ${state.score[0]}, ${g.teams[1]} ${state.score[1]}` })
           : el("span", { textContent: kickoffText(g.kickoff) })),
-        ...g.teams.map((team) => {
+        ...g.teams.map((team, k) => {
           const button = paint(el("button", { type: "button", className: "side", attrs: { "aria-pressed": picked[i] === team } }, team,
+            ...(odds ? [el("small", { textContent: `${odds[k]}% to win` })] : []),
             ...(pick && pick.team === team ? [el("small", { textContent: `Picked, ${count(pick.points, "point")}` })] : [])), team);
           button.addEventListener("click", () => {
             picked[i] = picked[i] === team ? null : team;

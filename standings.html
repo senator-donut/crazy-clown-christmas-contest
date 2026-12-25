@@ -16,7 +16,7 @@
 <link rel="icon" href="clown.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="style.css?v=6">
-<link rel="stylesheet" href="standings.css?v=4">
+<link rel="stylesheet" href="standings.css?v=5">
 </head>
 <body>
 <header>
@@ -53,8 +53,9 @@
     <section id="view-standings">
       <div id="winner" hidden></div>
       <table id="table"></table>
-      <p class="help">Tap a name to see their picks. "Best" is the most points they can still finish with. Chances use the betting odds for each game, and games still being played count as not finished.</p>
+      <p class="help">Tap a name to see their picks. "Best" is the most points they can still finish with. "Chance to win" uses the odds of each game, and games still being played count as not finished.</p>
       <h2 class="gap">Games</h2>
+      <p class="help about-odds">Win chances are Pinnacle's moneylines from Friday, Dec 25, with the bookmaker's cut taken out. Bars show how many of us picked each team.</p>
       <ul id="games"></ul>
     </section>
 
@@ -71,7 +72,7 @@
           <button id="random" type="button" class="secondary">Random results</button>
         </div>
         <h2 class="gap">Pick the winners</h2>
-        <p class="lead">Tap who you think will win. Leave a game blank to count both results.</p>
+        <p class="lead">Tap who you think will win. Leave a game blank to count both results. Win chances are Pinnacle's, from Friday, Dec 25.</p>
         <div id="open-games"></div>
         <div id="total-field" class="field">
           <label for="total">Total points, Giants at Lions</label>
@@ -94,6 +95,6 @@
 <script src="config.js?v=6"></script>
 <script src="games.js?v=7"></script>
 <script src="engine.js?v=2"></script>
-<script src="standings.js?v=7"></script>
+<script src="standings.js?v=8"></script>
 </body>
 </html>
