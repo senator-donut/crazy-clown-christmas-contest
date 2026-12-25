@@ -53,7 +53,23 @@ tr.picks > td { height: auto; padding: 4px 0 18px; border: 0; text-align: left; 
 
 /* Games list */
 #games { list-style: none; margin: 0; padding: 0; }
-#games li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+#games > li { border-top: 1px solid var(--line); }
+.game { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 10px 0 6px; }
+.game button { grid-column: 1 / -1; min-height: 34px; padding: 0; border: 0; background: none; color: var(--green); font-size: .94rem; text-align: left; }
+.game button::before { content: ""; position: absolute; inset: 0; } /* the whole game can be tapped */
+.game button::after { content: "▾" / ""; margin-left: 6px; font-weight: 400; }
+.game button[aria-expanded="true"]::after { content: "▴" / ""; }
+.game:hover button { text-decoration: underline; text-underline-offset: 3px; }
+.who { padding-bottom: 14px; }
+.who h3 { margin: 0 0 6px; padding-left: 9px; border-left: 6px solid var(--team); font-size: .94rem; font-weight: 400; line-height: 1.3; }
+.who ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.who li { display: flex; align-items: center; min-width: 0; min-height: 34px; padding-right: 10px; border-radius: 6px; overflow: hidden; background: #fff; font-size: .94rem; font-weight: 600; line-height: 1.2; }
+.who li b { align-self: stretch; flex: none; min-width: 30px; margin-right: 8px; display: grid; place-items: center; background: #dfe8e3; }
+.who li span { overflow-wrap: anywhere; }
+.who li.me { background: #ffe9a8; }
+.who.won li b { background: var(--gold); }
+.who.lost li { color: var(--soft); font-weight: 400; }
+.who.lost li b { font-weight: 400; text-decoration: line-through; }
 #games .line { display: contents; }
 #games .line span { font-weight: 500; }
 #games .line.won span { font-weight: 800; }

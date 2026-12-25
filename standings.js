@@ -29,6 +29,7 @@
 
   let picked = games.map(() => null), pickedTotal = null; // the scenario
   const openRows = new Set(); // names whose picks are showing
+  const openGames = new Set(); // games showing who picked whom
 
   // What has really happened: winners, and the Giants at Lions total.
   function reality() {
@@ -166,14 +167,33 @@
     const order = [...byKickoff.filter(playing), ...byKickoff.filter((i) => results[i] === null && !playing(i)), ...byKickoff.filter((i) => results[i] !== null).reverse()];
     $("games").replaceChildren(...order.map((i) => {
       const g = games[i], now = live[i], started = now && now.state !== "pre";
-      const backers = (team) => entries.filter((e) => e.picks[i] && e.picks[i].team === team).length;
+      const backers = (team) => entries.map((e, k) => ({ name: e.name, pick: e.picks[i], isMe: k === myIndex() }))
+        .filter(({ pick }) => pick && pick.team === team).sort((x, y) => y.pick.points - x.pick.points || x.name.localeCompare(y.name));
+      const sides = g.teams.map((team) => ({ team, people: backers(team) })), open = openGames.has(i);
       const status = results[i] !== null ? (results[i] === "TIE" ? "Final, tie. Nobody scores." : "Final")
         : started ? el("span", { className: "live", textContent: now.detail || "Live" }) : kickoffText(g.kickoff);
-      return el("li", {}, el("small", {}, status),
+      const button = el("button", { type: "button", attrs: { "aria-expanded": open, "data-game": i } },
+        `See who picked: ${sides.map((s) => `${s.team} ${s.people.length}`).join(", ")}`);
+      button.addEventListener("click", () => {
+        if (!openGames.delete(i)) openGames.add(i);
+        drawGames(results);
+        $("games").querySelector(`[data-game="${i}"]`).focus();
+      });
+      return el("li", {}, el("div", { className: "game" }, el("small", {}, status),
         ...g.teams.map((team, k) => el("div", { className: `line${results[i] === team ? " won" : ""}` },
           el("span", {}, team), el("span", { textContent: started ? now.score[k] : "" }))),
-        el("small", { textContent: `${g.teams.map((t) => `${t} ${backers(t)}`).join(", ")} of ${count(entries.length, "pick")}` }));
+        button), ...(open ? sides.map((side) => backersList(side, results[i])) : []));
     }));
+  }
+
+  // Everyone who picked one team, with the points they put on it, biggest first.
+  function backersList({ team, people }, result) {
+    const state = result === null ? "" : result === team ? " won" : " lost";
+    const total = people.reduce((sum, { pick }) => sum + pick.points, 0);
+    return el("div", { className: `who${state}` },
+      paint(el("h3", {}, el("b", { textContent: team }), ` ${people.length ? `${people.length} ${people.length === 1 ? "person" : "people"}, ${count(total, "point")}` : "Nobody"}`), team),
+      ...(people.length ? [el("ul", {}, ...people.map(({ name, pick, isMe }) =>
+        el("li", { className: isMe ? "me" : "" }, el("b", { textContent: pick.points }), el("span", { textContent: name }))))] : []));
   }
 
   // ---- What if?
