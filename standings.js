@@ -2,8 +2,9 @@
   const { endpoint, deadline } = window.POOL_CONFIG;
   const Engine = window.PoolEngine;
   const $ = (id) => document.getElementById(id);
+  const oddsFor = (...teams) => { const lines = teams.map((t) => window.MONEY_LINES[t]); return lines.every(Number.isFinite) ? lines : null; };
   const games = window.POOL_TIERS.flatMap((tier) => tier.games.map(([away, home, fav, line, kickoff]) =>
-    ({ title: `${away} at ${home}`, teams: [away, home], fav, line, kickoff })));
+    ({ title: `${away} at ${home}`, teams: [away, home], fav, line, kickoff, odds: oddsFor(away, home) })));
   const byKickoff = games.map((_, i) => i).sort((a, b) => games[a].kickoff.localeCompare(games[b].kickoff) || a - b);
   const tiebreakGame = games.findIndex((g) => g.title === "Giants at Lions");
   const closesAt = new Date(deadline);

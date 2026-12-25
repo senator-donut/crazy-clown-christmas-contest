@@ -31,7 +31,7 @@ There are no logins, so anyone with the link can enter under any name.
 - **Picks stay hidden until the deadline.** Before then, the script answers standings requests with "still open" and nothing else. The check runs in Google's script, so changing a phone's clock doesn't get around it. After the deadline, names, picks and tiebreaker guesses are public to anyone with the link.
 - **Scores** come from ESPN's public scoreboard, which is free but unofficial. If it stops working, fill in the **Results** tab.
 - **Rules:** picks are straight up. A tied game scores nothing. Most points wins, and ties go to the closest Giants at Lions total, over or under. Equal guesses split. Only first place counts.
-- **Chances** play out every combination of unfinished games, weighing each game by its point spread.
+- **Chances** play out every combination of unfinished games, weighing each game by its moneyline, or by its point spread if it has none.
 - **Practice:** add `?practice` to the address to see the page with made-up players. It also reports whether live scores are reaching your browser.
 
 ## Change the pool
@@ -40,7 +40,8 @@ There are no logins, so anyone with the link can enter under any name.
 - Teams and point ranges: `games.js` and `apps-script/Code.gs`
 - Kickoff times (Eastern): `games.js`
 - Week used for live scores: `SCORES` in `standings.js`
-- Lines: `games.js` (shown for reference only, since picks are straight up)
+- Lines: `games.js` (shown on the form for reference, since picks are straight up, and used for the chances if a game has no moneyline)
+- Moneylines, for the chances: `games.js`
 - Team colors: `games.js`
 - Tiebreaker game and over/under: `index.html`, plus the Giants at Lions label in `app.js`
 - Clown: `clown.svg`. The link preview (`preview.png`) and phone icon (`icon.png`) are pictures of it.

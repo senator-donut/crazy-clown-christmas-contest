@@ -4,7 +4,20 @@ const { analyze, leaders, tieRanges, homeChance } = require("../engine.js");
 const site = { window: {} };
 vm.runInNewContext(fs.readFileSync(path.join(__dirname, "..", "games.js"), "utf8"), site);
 const tiers = site.window.POOL_TIERS;
-const games = tiers.flatMap((t) => t.games.map(([a, h, fav, line]) => ({ teams: [a, h], fav, line })));
+const lines = site.window.MONEY_LINES;
+const games = tiers.flatMap((t) => t.games.map(([a, h, fav, line]) => ({ teams: [a, h], fav, line, odds: lines[a] && lines[h] ? [lines[a], lines[h]] : null })));
+
+// Moneylines: every name is a real team, both teams of a game are listed, and the favorite matches the spread.
+const teams = games.flatMap((g) => g.teams);
+for (const team of Object.keys(lines)) assert(teams.includes(team), `${team} isn't in this pool`);
+for (const g of games) {
+  assert.equal(Boolean(lines[g.teams[0]]), Boolean(lines[g.teams[1]]), `${g.teams.join(" at ")} needs both moneylines`);
+  assert.equal(homeChance(g) > 0.5, g.fav === g.teams[1], `${g.teams.join(" at ")} has the wrong favorite`);
+}
+// -200 is 2/3 and +170 is 10/27, so the home favorite's fair share is 9/14.
+assert(Math.abs(homeChance({ odds: [170, -200] }) - 9 / 14) < 1e-12);
+assert(Math.abs(homeChance({ odds: [170, -200] }) + homeChance({ odds: [-200, 170] }) - 1) < 1e-12);
+assert(Math.abs(homeChance({ teams: ["A", "B"], fav: "B", line: 3 }) - 0.5879) < 0.001);
 
 let seed = 7;
 const rand = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
@@ -21,7 +34,7 @@ function slow(entries, results, total) {
   const open = results.flatMap((r, i) => (r === null ? [i] : []));
   const chance = entries.map(() => 0), can = entries.map(() => 0);
   const weights = []; let sum = 0;
-  for (let t = 0; t <= 150; t++) { const w = Math.exp(-(((t - 49.5) / 13.5) ** 2) / 2); weights.push(w); sum += w; }
+  for (let t = 0; t <= 150; t++) { const w = Math.exp(-(((t - 50) / 13.5) ** 2) / 2); weights.push(w); sum += w; }
   for (let mask = 0; mask < 2 ** open.length; mask++) {
     const full = results.slice(); let p = 1;
     open.forEach((i, b) => { const s = Math.floor(mask / 2 ** b) % 2; full[i] = games[i].teams[s]; p *= s ? homeChance(games[i]) : 1 - homeChance(games[i]); });

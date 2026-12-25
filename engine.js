@@ -1,19 +1,24 @@
 // The pool's scoring math, with no page code. Used by standings.js and test/engine-test.js.
-//   game:    { teams: [away, home], fav, line }
+//   game:    { teams: [away, home], fav, line, odds: [away, home] moneylines, if known }
 //   entry:   { name, tiebreaker, picks: [{ team, points } or null, one per game] }
 //   results: one per game: null (not finished), a team name, or "TIE" (nobody scores)
 //   total:   the Giants at Lions total, or null if it isn't known
 (() => {
-  // Chances weigh games by the spread and totals by the over/under. NFL margins and
-  // totals both land about 13.5 points either side of the line.
-  const SPREAD = 13.5, OVER_UNDER = 49.5, MAX_TOTAL = 150;
+  // Chances weigh games by the moneyline, or by the spread if there isn't one, and totals by
+  // the over/under. NFL margins and totals both land about 13.5 points either side of the line.
+  const SPREAD = 13.5, OVER_UNDER = 50, MAX_TOTAL = 150;
   const normal = (z) => { // chance a normal value is below z (Abramowitz and Stegun 26.2.17)
     const t = 1 / (1 + 0.2316419 * Math.abs(z));
     const tail = Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI) *
       t * (0.31938153 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
     return z > 0 ? 1 - tail : tail;
   };
-  const homeChance = (g) => normal((g.fav === g.teams[1] ? g.line : -g.line) / SPREAD);
+  const implied = (line) => (line < 0 ? -line / (100 - line) : 100 / (100 + line));
+  function homeChance(g) {
+    if (!g.odds) return normal((g.fav === g.teams[1] ? g.line : -g.line) / SPREAD);
+    const [away, home] = g.odds.map(implied); // together a little over 100%: the bookmaker's cut
+    return home / (away + home);
+  }
   const totalChance = Array.from({ length: MAX_TOTAL + 1 }, (_, t) => Math.exp(-(((t - OVER_UNDER) / SPREAD) ** 2) / 2));
   const totalSum = totalChance.reduce((a, b) => a + b);
 

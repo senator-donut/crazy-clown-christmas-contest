@@ -26,6 +26,24 @@ window.POOL_TIERS = [
   ]},
 ];
 
+// Moneylines from Pinnacle, Friday, Dec 25, 2026, about 6 PM ET. They set the chances on the standings page.
+// A game without both teams here uses the spread above instead.
+window.MONEY_LINES = {
+  Rams: 175, Seahawks: -196,
+  Bengals: -402, Colts: 323,
+  Commanders: 281, Vikings: -341,
+  Buccaneers: -172, Falcons: 151,
+  Patriots: 136, Jets: -154,
+  Cardinals: 229, Saints: -271,
+  Browns: 153, Ravens: -175,
+  Panthers: -155, Steelers: 137,
+  Chargers: -223, Dolphins: 192,
+  Titans: 138, Raiders: -157,
+  "49ers": -156, Chiefs: 138,
+  Jaguars: -201, Cowboys: 175,
+  Giants: 224, Lions: -264,
+};
+
 // [primary, secondary], from github.com/nflverse/nflverse-pbp (teams_colors_logos.csv).
 window.TEAM_COLORS = {
   "49ers": ["#AA0000", "#B3995D"],
