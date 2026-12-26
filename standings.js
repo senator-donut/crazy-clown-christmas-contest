@@ -186,24 +186,21 @@
         drawGames(results);
         $("games").querySelector(`[data-game="${i}"]`).focus();
       });
-      const odds = winOdds(g), label = started ? "Pinnacle before the game" : "Pinnacle win chance";
+      const odds = winOdds(g), fav = odds && (odds[1] >= odds[0] ? 1 : 0);
       const outcome = (team) => (results[i] === null ? "" : results[i] === team ? "won" : "lost");
-      return el("li", {}, el("div", { className: "game" }, el("small", { className: "when" }, status),
+      return el("li", {}, el("div", { className: "game" }, el("small", { className: "when" }, el("span", {}, status),
+          ...(odds ? [el("span", { className: "odds", textContent: `${started ? "Pinnacle had" : "Pinnacle:"} ${g.teams[fav]} ${odds[fav]}%` })] : [])),
         ...sides.map(({ team }, k) => {
           const name = el("span", { textContent: team }), score = started ? [el("b", { textContent: now.score[k] })] : [];
           return el("div", { className: `side-name ${outcome(team)}` }, ...(k ? [...score, name] : [name, ...score]));
         }),
-        ...(odds ? [
-          el("p", { className: "sr-only", textContent: `${label}: ${g.teams.map((t, k) => `${t} ${odds[k]}%`).join(", ")}` }),
-          el("p", { className: "odds", attrs: { "aria-hidden": "true" } }, el("b", { textContent: `${odds[0]}%` }), el("span", { textContent: label }), el("b", { textContent: `${odds[1]}%` })),
-        ] : []),
         // Bar lengths are people. The words under it say the same thing, with the points.
         el("div", { className: "meter", attrs: { "aria-hidden": "true" } }, ...sides.filter((s) => s.people.length).map((s) => {
           const part = paint(el("span", { className: outcome(s.team) }), s.team);
           part.style.flexGrow = s.people.length;
           return part;
         })),
-        ...sides.map(({ people }) => el("small", { textContent: people.length
+        ...sides.map(({ team, people }) => el("small", { className: `backers ${people.length ? outcome(team) : "lost"}`, textContent: people.length
           ? `${people.length} ${people.length === 1 ? "person" : "people"}, ${count(people.reduce((sum, { pick }) => sum + pick.points, 0), "point")}` : "Nobody" })),
         button), ...(open ? sides.map((side) => backersList(side, outcome(side.team))) : []));
     }));

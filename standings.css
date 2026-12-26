@@ -63,8 +63,6 @@ tr.picks > td { height: auto; padding: 4px 0 18px; border: 0; text-align: left; 
 .side-name.won span::after { content: " ✓" / ""; }
 .side-name.lost, .side-name.lost b { font-weight: 400; color: var(--soft); }
 .about-odds { margin-bottom: 12px; }
-.odds { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; margin: 0; font-size: .88rem; color: var(--soft); font-variant-numeric: tabular-nums; }
-.odds b { font-size: 1rem; font-weight: 700; color: var(--ink); }
 .meter { grid-column: 1 / -1; display: flex; gap: 3px; height: 16px; margin: 4px 0 5px; }
 .meter span { flex: 1 1 0; min-width: 9px; border-radius: 3px; background: var(--team); box-shadow: inset 0 -4px 0 var(--trim); }
 .meter span.lost { opacity: .3; }
@@ -84,6 +82,8 @@ tr.picks > td { height: auto; padding: 4px 0 18px; border: 0; text-align: left; 
 .who.lost li { color: var(--soft); font-weight: 400; }
 .who.lost li b { font-weight: 400; text-decoration: line-through; }
 #games small { color: var(--soft); font-size: .88rem; }
+#games .backers:not(.lost) { color: var(--ink); font-weight: 600; }
+@media (max-width: 380px) { #games small { font-size: .8rem; } }
 .live { color: var(--red); font-weight: 700; }
 
 /* What if */
