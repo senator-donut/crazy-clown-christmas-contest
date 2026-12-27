@@ -9,7 +9,7 @@
   if (!window.POOL) return problem("pool.js can't be read. Look for a missing comma or quote.");
 
   const { note, draw, teams, rounds } = window.POOL;
-  const COLORS = window.TEAM_COLORS;
+  const COLORS = window.TEAM_COLORS, ODDS = window.SEED_ODDS;
 
   // One record per person (or pair), in seed order.
   const people = ["AFC", "NFC"].flatMap((conference) =>
@@ -38,7 +38,7 @@
     const before = won.person, loser = sides.find((s) => s !== taker).person, stolen = before !== taker.person;
     if (stolen) taker.person.stolenFrom = before.name;
     taker.person.team = winner;
-    loser.out = stolen ? `Stolen by ${name}` : `Lost to the ${winner}`;
+    loser.out = stolen ? `Stolen by ${name}` : `Lost to ${winner}`;
     return { ...game, winner, name, stolen };
   }
 
@@ -62,28 +62,47 @@
     return node;
   }
 
-  function tile(p) {
-    const small = p.out || (p === champion ? "Wins the pool" : p.stolenFrom ? `Stolen from ${p.stolenFrom}` : "");
-    const look = p.out ? "out" : !p.team ? "empty" : ["in", p.stolenFrom && "stole", p === champion && "champ"].filter(Boolean).join(" ");
-    return paint(el("li", `tile ${look}`, el("span", "seed", p.seed),
-      el("span", "who", el("b", "", oneLine(p.name)), p.team ? el("span", "team", p.team) : null, small ? el("small", "", small) : null)), p.team);
+  const headings = (...names) => el("thead", "", el("tr", "", ...names.map((name) => el("th", "", name))));
+
+  // The teams that could still land in a seed: everyone at 5% or better, and the rest added together.
+  const percent = (p) => (p === 100 ? "100%" : p >= 99.5 ? ">99%" : p < 0.5 ? "<1%" : `${Math.round(p)}%`);
+  function maybeCell({ conference, seed }) {
+    const all = ODDS[conference][seed - 1], likely = all.filter(([, p]) => p >= 5), rest = 100 - likely.reduce((sum, [, p]) => sum + p, 0);
+    return el("td", "maybe", ...likely.map(([team, p]) => paint(el("div", "color", el("span", "", team), el("span", "", percent(p))), team)),
+      rest >= 0.5 ? el("div", "", el("span", "", all.length - likely.length === 1 ? all[all.length - 1][0] : "Others"), el("span", "", percent(rest))) : null);
   }
 
-  function card({ line, sides, names, winner, name, stolen }) {
-    return el("li", "game",
-      el("p", "when", line === 0 ? "Pick'em" : `${sides[0].team} favored by ${line}`),
-      ...sides.map(({ team }, i) => paint(el("div", `side ${winner ? (team === winner ? "won" : "lost") : ""}`,
-        el("span", "seed", seedOf[team] || ""), el("span", "who", el("b", "", team), el("small", "", names[i])), team === winner ? el("span", "mark", "Won") : null), team)),
-      winner ? el("p", `result ${stolen ? "steal" : ""}`, `${name} ${stolen ? "stole" : "kept"} the ${winner}`) : null);
+  // The board: one row per person, in seed order. The last column only appears once there's something to say.
+  function board() {
+    const started = left < people.length;
+    return [headings("Seed", "Name", "Team", ...(started ? ["Status"] : [])), el("tbody", "", ...people.map((p) => {
+      const status = p.out || (p === champion ? "Winner" : p.stolenFrom ? `Stole from ${p.stolenFrom}` : "In");
+      const team = !p.team && ODDS ? maybeCell(p) : el("td", `team ${p.team && !p.out ? "color" : ""}`, p.team);
+      return el("tr", [p.out && "out", p.conference === "NFC" && p.seed === 1 && "conference"].filter(Boolean).join(" "),
+        el("td", "seed", `${p.conference} ${p.seed}`), el("td", "name", oneLine(p.name)), p.out ? team : paint(team, p.team), started ? el("td", "", status) : null);
+    }))];
+  }
+
+  // One row per game, in the paper's order. Once there's a winner, only the winner keeps its color.
+  function gameRow({ line, sides, names, winner, name, stolen }) {
+    const [favorite, underdog] = sides.map(({ team }, i) =>
+      paint(el("td", `team ${!winner || team === winner ? "color" : "lost"}`, el("b", "", team), oneLine(names[i])), team));
+    const result = !winner ? "" : stolen ? `Stolen by ${name}` : "Kept";
+    return el("tr", "", favorite, el("td", "line", line === 0 ? "Even" : String(line).replace(/^0?\.5$/, "½").replace(".5", "½")), underdog, el("td", "", stolen ? el("b", "", result) : result));
   }
 
   $("note").textContent = note;
   if (champion) {
     $("winner").hidden = false;
-    $("winner").append(el("h2", "", `${champion.name} win${champion.name.includes(" & ") ? "" : "s"}!`), el("p", "", `The ${champion.team} won it all.`));
+    $("winner").append(`Winner: ${champion.name} (${champion.team})`);
   }
-  $("board-title").textContent = champion ? "How everyone finished" : left < people.length ? `Still in: ${left} of ${people.length}` : "Who drew which seed";
-  $("seeds").append(...["AFC", "NFC"].map((c) => el("div", "", el("h3", "", c), el("ol", "", ...people.filter((p) => p.conference === c).map(tile)))));
+  $("board-title").textContent = champion ? "Final Standings" : left < people.length ? `Still In: ${left} of ${people.length}` : "The Draw";
+  if (ODDS && people.some((p) => !p.team)) {
+    $("board-lead").hidden = false;
+    $("board-lead").textContent = `Percentages are each team's chance of landing in that seed, as of ${ODDS.asOf}. They come from playing out the rest of the season ${ODDS.runs.toLocaleString("en-US")} times using betting odds.`;
+  }
+  $("board").append(...board());
   // The latest round goes first.
-  $("rounds").append(...played.filter((r) => r.games.length).reverse().map((r) => el("section", "", el("h2", "", r.title), el("ul", "games", ...r.games.map(card)))));
+  $("rounds").append(...played.filter((r) => r.games.length).reverse().map((r) =>
+    el("section", "", el("h2", "", r.title), el("table", "round", headings("Favorite", "Line", "Underdog", "Result"), el("tbody", "", ...r.games.map(gameRow))))));
 })();

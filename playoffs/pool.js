@@ -1,7 +1,7 @@
 // Everything on the page comes from this file. Edit it as the playoffs go on.
 window.POOL = {
   // The line under the title.
-  note: "Teams go in once the regular season ends. The playoffs start Saturday, January 16.",
+  note: "The playoffs start Saturday, January 16.",
 
   // Who drew each seed, 1 through 7. Shared entries are joined with " & ".
   draw: {
@@ -9,7 +9,7 @@ window.POOL = {
     NFC: ["Paul Sr", "Andrew", "Armin & Declan", "Bryan", "Catherine & Ryan", "Richard & Cam", "Greg"],
   },
 
-  // The team in each seed, 1 through 7, such as "Bills". Leave "" until it's known.
+  // The team in each seed, 1 through 7, such as "Bills". While it's "", the page shows the odds from odds.js.
   teams: {
     AFC: ["", "", "", "", "", "", ""],
     NFC: ["", "", "", "", "", "", ""],
