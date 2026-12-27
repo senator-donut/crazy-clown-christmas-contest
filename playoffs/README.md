@@ -29,7 +29,7 @@ Run `node playoffs/tools/odds.js` and commit `odds.js`. It needs Node and curl.
 
 It plays out the rest of the regular season 50,000 times and counts where each team lands.
 
-- **Results and betting lines** come from [nflverse](https://github.com/nflverse/nfldata), not the Globe. A game without a moneyline uses its point spread. A game with neither, usually in the last week, uses team ratings based on recent spreads.
+- **Results and betting lines** come from [nflverse](https://github.com/nflverse/nfldata), not the Globe. The latest final scores come from ESPN. A game without a moneyline uses its point spread. A game with neither, usually in the last week, uses team ratings based on recent spreads.
 - **Seeds** follow the NFL's tiebreakers (`tools/seeds.js`), which give the real seeds for every season from 2002 through 2025. The last few steps, after strength of schedule, are simplified.
 - **Not counted:** ties, and teams resting starters once their seed is locked.
 
