@@ -1,11 +1,12 @@
 // The pool's scoring math, with no page code. Used by standings.js and test/engine-test.js.
-//   game:    { teams: [away, home], fav, line, odds: [away, home] moneylines, if known }
+//   game:    { teams: [away, home], fav, line, odds: [away, home] moneylines, if known,
+//              live: the home team's chance right now, from 0 to 1, if it's being played }
 //   entry:   { name, tiebreaker, picks: [{ team, points } or null, one per game] }
 //   results: one per game: null (not finished), a team name, or "TIE" (nobody scores)
 //   total:   the Giants at Lions total, or null if it isn't known
 (() => {
-  // Chances weigh games by the moneyline, or by the spread if there isn't one, and totals by
-  // the over/under. NFL margins and totals both land about 13.5 points either side of the line.
+  // Chances weigh games by the live odds during a game, then the moneyline, then the spread,
+  // and totals by the over/under. NFL margins and totals both land about 13.5 points either side of the line.
   const SPREAD = 13.5, OVER_UNDER = 50, MAX_TOTAL = 150;
   const normal = (z) => { // chance a normal value is below z (Abramowitz and Stegun 26.2.17)
     const t = 1 / (1 + 0.2316419 * Math.abs(z));
@@ -15,6 +16,7 @@
   };
   const implied = (line) => (line < 0 ? -line / (100 - line) : 100 / (100 + line));
   function homeChance(g) {
+    if (Number.isFinite(g.live)) return Math.min(0.999, Math.max(0.001, g.live)); // it isn't over until it's final
     if (!g.odds) return normal((g.fav === g.teams[1] ? g.line : -g.line) / SPREAD);
     const [away, home] = g.odds.map(implied); // together a little over 100%: the bookmaker's cut
     return home / (away + home);

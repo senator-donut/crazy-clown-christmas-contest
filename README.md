@@ -31,7 +31,7 @@ There are no logins, so anyone with the link can enter under any name.
 - **Picks stay hidden until the deadline.** Before then, the script answers standings requests with "still open" and nothing else. The check runs in Google's script, so changing a phone's clock doesn't get around it. After the deadline, names, picks and tiebreaker guesses are public to anyone with the link.
 - **Scores** come from ESPN's public scoreboard, which is free but unofficial. If it stops working, fill in the **Results** tab.
 - **Rules:** picks are straight up. A tied game scores nothing. Most points wins, and ties go to the closest Giants at Lions total, over or under. Equal guesses split. Only first place counts.
-- **Chances** play out every combination of unfinished games, weighing each game by its moneyline, or by its point spread if it has none.
+- **Chances** play out every combination of unfinished games, weighing each game by its moneyline, or by its point spread if it has none. While a game is being played, they use ESPN's live win probability, which comes with the scores.
 - **Practice:** add `?practice` to the address to see the page with made-up players. It also reports whether live scores are reaching your browser.
 
 ## Change the pool

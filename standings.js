@@ -10,7 +10,8 @@
   const closesAt = new Date(deadline);
   const practice = new URLSearchParams(location.search).has("practice");
   // Regular season (type 2), week 16 of 2026. The feed refuses date ranges.
-  const SCORES = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=2026&seasontype=2&week=16";
+  const ESPN = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/";
+  const SCORES = `${ESPN}scoreboard?dates=2026&seasontype=2&week=16`;
   const ME = "cccc-2026-me", CACHE = "cccc-2026-entries";
 
   const load = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
@@ -20,7 +21,7 @@
   // ---- Data
   let entries = null; // [{ name, tiebreaker, picks }]
   let typed = { winners: games.map(() => null), total: null }; // corrections from the Results tab
-  let live = games.map(() => null); // { state: "pre" | "in" | "post", score: [away, home], detail }
+  let live = games.map(() => null); // { state: "pre" | "in" | "post", score: [away, home], detail, home: home team's live chance or null, id }
   let scoresAt = null, scoresFailed = false;
 
   // The player this phone follows: their choice here, or whoever entered from this phone.
@@ -57,6 +58,23 @@
     return true;
   }
 
+  // ESPN's chance for the home team after the latest play, from 0 to 1, or null if it isn't there.
+  function liveChance({ situation }) {
+    const { homeWinPercentage: home, awayWinPercentage: away } = (situation && situation.lastPlay && situation.lastPlay.probability) || {};
+    return home >= 0 && away >= 0 && home + away > 0 ? home / (home + away) : null;
+  }
+
+  // The scores leave it out between a touchdown and the next kickoff, but the game's own page has it.
+  async function latestChance(id) {
+    try {
+      const { winprobability } = await (await fetch(`${ESPN}summary?event=${id}`, { signal: AbortSignal.timeout(5000) })).json();
+      const { homeWinPercentage: home, tiePercentage: tie = 0 } = winprobability[winprobability.length - 1];
+      return home >= 0 && tie < 1 ? home / (1 - tie) : null;
+    } catch {
+      return null;
+    }
+  }
+
   async function fetchScores() {
     const { events } = await (await fetch(SCORES)).json();
     const next = games.map(() => null);
@@ -65,14 +83,17 @@
       const i = games.findIndex((g) => sides.every((s, k) => s.team.name === g.teams[k]));
       if (i < 0) continue;
       const { state, completed, shortDetail } = (game.status || event.status).type;
-      next[i] = { state: completed ? "post" : state === "in" ? "in" : "pre", score: sides.map((s) => Number(s.score) || 0), detail: shortDetail };
+      next[i] = { state: completed ? "post" : state === "in" ? "in" : "pre", score: sides.map((s) => Number(s.score) || 0), detail: shortDetail, home: liveChance(game), id: event.id };
     }
+    await Promise.all(next.filter((now) => now && now.state === "in" && now.home === null).map(async (now) => { now.home = await latestChance(now.id); }));
     return next;
   }
 
   async function loadScores() {
     try {
       live = await fetchScores();
+      // If ESPN doesn't have the live odds this time, keep the last ones.
+      games.forEach((g, i) => { g.live = live[i] && live[i].state === "in" ? live[i].home ?? g.live : null; });
       scoresFailed = false;
       scoresAt = new Date();
     } catch {
@@ -106,10 +127,11 @@
   const percent = (p) => (p < 0.01 ? "<1%" : p > 0.99 ? ">99%" : `${Math.round(p * 100)}%`);
   const chanceText = (a, e) => (a.wins[e] + a.maybe[e] === 0 ? "Out" : a.wins[e] === a.outcomes ? "100%" : percent(a.chance[e]));
 
-  // Each team's chance to win from the moneylines, as whole numbers that add up to 100, or null without a line.
+  // Each team's chance to win, live or from the moneylines, as whole numbers that add up to 100, or null without either.
+  const isLive = (g) => Number.isFinite(g.live);
   function winOdds(g) {
-    if (!g.odds) return null;
-    const home = Math.round(Engine.homeChance(g) * 100);
+    if (!g.odds && !isLive(g)) return null;
+    const home = Math.min(99, Math.max(1, Math.round(Engine.homeChance(g) * 100)));
     return [100 - home, home];
   }
 
@@ -189,7 +211,7 @@
       const odds = winOdds(g), fav = odds && (odds[1] >= odds[0] ? 1 : 0);
       const outcome = (team) => (results[i] === null ? "" : results[i] === team ? "won" : "lost");
       return el("li", {}, el("div", { className: "game" }, el("small", { className: "when" }, el("span", {}, status),
-          ...(odds ? [el("span", { className: "odds", textContent: `${started ? "Pinnacle had" : "Pinnacle:"} ${g.teams[fav]} ${odds[fav]}%` })] : [])),
+          ...(odds ? [el("span", { className: "odds", textContent: `${isLive(g) ? "ESPN live:" : started ? "Pinnacle had" : "Pinnacle:"} ${g.teams[fav]} ${odds[fav]}%` })] : [])),
         ...sides.map(({ team }, k) => {
           const name = el("span", { textContent: team }), score = started ? [el("b", { textContent: now.score[k] })] : [];
           return el("div", { className: `side-name ${outcome(team)}` }, ...(k ? [...score, name] : [name, ...score]));

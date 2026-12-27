@@ -18,6 +18,10 @@ for (const g of games) {
 assert(Math.abs(homeChance({ odds: [170, -200] }) - 9 / 14) < 1e-12);
 assert(Math.abs(homeChance({ odds: [170, -200] }) + homeChance({ odds: [-200, 170] }) - 1) < 1e-12);
 assert(Math.abs(homeChance({ teams: ["A", "B"], fav: "B", line: 3 }) - 0.5879) < 0.001);
+// Live odds come first, and a game that isn't final is never a sure thing.
+assert.equal(homeChance({ odds: [170, -200], live: 0.25 }), 0.25);
+assert.deepEqual([0, 1].map((live) => homeChance({ odds: [170, -200], live })), [0.001, 0.999]);
+assert.equal(homeChance({ odds: [170, -200], live: null }), homeChance({ odds: [170, -200] }));
 
 let seed = 7;
 const rand = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
