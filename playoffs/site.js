@@ -62,47 +62,77 @@
     return node;
   }
 
-  const headings = (...names) => el("thead", "", el("tr", "", ...names.map((name) => el("th", "", name))));
+  // A felt pennant: the team's color, with its second color down the side it hangs from.
+  const pennant = (team, look = "") => paint(el("span", `pennant ${look}`, el("b", "", team)), look.includes("gone") ? "" : team);
 
-  // The teams that could still land in a seed: everyone at 5% or better, and the rest added together.
-  const percent = (p) => (p === 100 ? "100%" : p >= 99.5 ? ">99%" : p < 0.5 ? "<1%" : `${Math.round(p)}%`);
-  function maybeCell({ conference, seed }) {
-    const all = ODDS[conference][seed - 1], likely = all.filter(([, p]) => p >= 5), rest = 100 - likely.reduce((sum, [, p]) => sum + p, 0);
-    return el("td", "maybe", ...likely.map(([team, p]) => paint(el("div", "color", el("span", "", team), el("span", "", percent(p))), team)),
-      rest >= 0.5 ? el("div", "", el("span", "", all.length - likely.length === 1 ? all[all.length - 1][0] : "Others"), el("span", "", percent(rest))) : null);
+  const percent = (p) => (p === 100 ? "100%" : p >= 99.5 ? ">99%" : `${Math.round(p)}%`);
+  const chances = ({ conference, seed }) => ODDS[conference][seed - 1].filter(([, p]) => p >= 0.5);
+
+  // Before the seeds are set: one bar per person, split by each team's chance of landing in that seed.
+  function oddsRow(p) {
+    const teams = chances(p);
+    const bar = el("div", "bar", ...teams.map(([team, share]) => {
+      const part = paint(el("div", "part", el("span", "", el("b", "", team), percent(share))), team);
+      part.style.flexGrow = share;
+      return part;
+    }));
+    bar.setAttribute("role", "img");
+    bar.setAttribute("aria-label", teams.map(([team, share]) => `${team} ${percent(share)}`).join(", "));
+    const rest = el("p", "rest");
+    rest.setAttribute("aria-hidden", "true"); // the bar's label already lists every team
+    return el("li", "row odds", el("span", "seed", p.seed), el("b", "name", oneLine(p.name)), bar, rest);
   }
 
-  // The board: one row per person, in seed order. The last column only appears once there's something to say.
-  function board() {
-    const started = left < people.length;
-    return [headings("Seed", "Name", "Team", ...(started ? ["Status"] : [])), el("tbody", "", ...people.map((p) => {
-      const status = p.out || (p === champion ? "Winner" : p.stolenFrom ? `Stole from ${p.stolenFrom}` : "In");
-      const team = !p.team && ODDS ? maybeCell(p) : el("td", `team ${p.team && !p.out ? "color" : ""}`, p.team);
-      return el("tr", [p.out && "out", p.conference === "NFC" && p.seed === 1 && "conference"].filter(Boolean).join(" "),
-        el("td", "seed", `${p.conference} ${p.seed}`), el("td", "name", oneLine(p.name)), p.out ? team : paint(team, p.team), started ? el("td", "", status) : null);
-    }))];
+  // Teams whose piece of the bar is too narrow for a name are listed under it instead.
+  function fitLabels() {
+    for (const row of document.querySelectorAll(".odds")) {
+      const parts = [...row.querySelectorAll(".part")];
+      const small = parts.map((part) => part.firstChild.offsetWidth > part.clientWidth);
+      parts.forEach((part, i) => part.classList.toggle("small", small[i]));
+      row.querySelector(".rest").replaceChildren(...parts.filter((_, i) => small[i]).map((part) => {
+        const [team, share] = part.firstChild.childNodes;
+        return paint(el("span", "", el("i", ""), `${team.textContent} ${share.textContent}`), team.textContent);
+      }));
+    }
   }
 
-  // One row per game, in the paper's order. Once there's a winner, only the winner keeps its color.
+  // Once a seed has its team: who has which pennant now, and what happened to everyone else's.
+  function teamRow(p) {
+    const small = p.out || (p === champion ? "Winner" : p.stolenFrom ? `Stolen from ${p.stolenFrom}` : "");
+    return el("li", `row ${p.out ? "out" : ""}`, el("span", "seed", p.seed),
+      el("div", "who", el("b", "name", oneLine(p.name)), small ? el("small", "", small) : null), p.team ? pennant(p.team, p.out ? "gone" : "") : null);
+  }
+
   function gameRow({ line, sides, names, winner, name, stolen }) {
     const [favorite, underdog] = sides.map(({ team }, i) =>
-      paint(el("td", `team ${!winner || team === winner ? "color" : "lost"}`, el("b", "", team), oneLine(names[i])), team));
-    const result = !winner ? "" : stolen ? `Stolen by ${name}` : "Kept";
-    return el("tr", "", favorite, el("td", "line", line === 0 ? "Even" : String(line).replace(/^0?\.5$/, "½").replace(".5", "½")), underdog, el("td", "", stolen ? el("b", "", result) : result));
+      el("div", "side", pennant(team, `${i ? "left" : ""} ${winner && team !== winner ? "gone" : ""}`), el("span", "", oneLine(names[i]))));
+    return el("li", "game", favorite, el("span", "line", line === 0 ? "Even" : String(line).replace(/^0?\.5$/, "½").replace(".5", "½")), underdog,
+      winner ? el("p", "", stolen ? el("b", "", `${name} stole the ${winner}`) : `${name} kept the ${winner}`) : null);
   }
+
+  // The string of pennants across the top: one per person, taken down when they're out.
+  $("flags").append(...people.map((p) => {
+    const team = p.team || (ODDS ? chances(p)[0][0] : "");
+    return p.out || !team ? el("i", "") : paint(el("i", "up"), team);
+  }));
 
   $("note").textContent = note;
   if (champion) {
     $("winner").hidden = false;
-    $("winner").append(`Winner: ${champion.name} (${champion.team})`);
+    $("winner").append(el("h2", "", `${champion.name} win${champion.name.includes(" & ") ? "" : "s"}!`), pennant(champion.team));
   }
-  $("board-title").textContent = champion ? "Final Standings" : left < people.length ? `Still In: ${left} of ${people.length}` : "The Draw";
+  $("board-title").textContent = champion ? "How it ended" : left < people.length ? `Still in: ${left} of ${people.length}` : "The draw";
   if (ODDS && people.some((p) => !p.team)) {
     $("board-lead").hidden = false;
-    $("board-lead").textContent = `Percentages are each team's chance of landing in that seed, as of ${ODDS.asOf}. They come from playing out the rest of the season ${ODDS.runs.toLocaleString("en-US")} times using betting odds.`;
+    $("board-lead").textContent = `The teams that could land in each seed, as of ${ODDS.asOf}. Based on betting odds and ${ODDS.runs.toLocaleString("en-US")} simulated finishes to the season.`;
   }
-  $("board").append(...board());
+  $("board").append(...["AFC", "NFC"].map((c) => el("div", "", el("h3", "", c),
+    el("ol", "", ...people.filter((p) => p.conference === c).map((p) => (!p.team && ODDS ? oddsRow(p) : teamRow(p)))))));
   // The latest round goes first.
-  $("rounds").append(...played.filter((r) => r.games.length).reverse().map((r) =>
-    el("section", "", el("h2", "", r.title), el("table", "round", headings("Favorite", "Line", "Underdog", "Result"), el("tbody", "", ...r.games.map(gameRow))))));
+  $("rounds").append(...played.filter((r) => r.games.length).reverse().map((r) => el("section", "", el("h2", "", r.title),
+    el("ul", "games", el("li", "game heads", el("span", "", "Favorite"), el("span", "", "Line"), el("span", "", "Underdog")), ...r.games.map(gameRow)))));
+
+  fitLabels();
+  document.fonts.ready.then(fitLabels);
+  window.addEventListener("resize", fitLabels);
 })();
