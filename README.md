@@ -49,7 +49,3 @@ There are no logins, so anyone with the link can enter under any name.
 Browsers can hold on to old files for about 10 minutes. After changing a `.js` or `.css` file, raise its `?v=` number in `index.html` and `standings.html` so visitors get the new version right away.
 
 Run `node test/test.js` to check that the site and script agree, and `node test/engine-test.js` to check the scoring.
-
-## Playoff Blind Draw
-
-A separate page for the NFL playoffs, in the `playoffs` folder. See `playoffs/README.md`.
