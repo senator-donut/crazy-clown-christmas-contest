@@ -35,6 +35,6 @@ It plays out the rest of the regular season 50,000 times and counts where each t
 
 ## Artwork
 
-The pennants are drawn by `style.css` in the colors from `teams.js`. `preview.png` is the picture shown when the link is texted, `icon.png` is the home screen icon, made from `logo.svg` (14 pennants, one per person), and `favicon.svg` is a simpler version for browser tabs.
+The pennants are drawn by `style.css` in the colors from `teams.js`. `preview.png` is the picture shown when the link is texted, `icon.png` is the home screen icon, made from `logo.svg` (14 pennants, one per person), and `favicon.svg` is a simpler version for browser tabs (7 pennants, one per seed).
 
 The font is Besley. Its license is in `fonts/LICENSE`.
